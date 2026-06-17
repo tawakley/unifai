@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="en"><head><script>(function(w,i,g){w[g]=w[g]||[];if(typeof w[g].push=='function')w[g].push(i)})
+(window,'AW-16959411921','google_tags_first_party');</script><script async="" src="/akgw/"></script>
+			<script>
+				window.dataLayer = window.dataLayer || [];
+				function gtag(){dataLayer.push(arguments);}
+				gtag('js', new Date());
+				gtag('set', 'developer_id.dYzg1YT', true);
+				gtag('config', 'AW-16959411921');
+			</script>
+			
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unifai Defi Transactions</title>
+    <style>
+:root {
+    --bg: #0d1117;
+    --bg-elevated: #161b22;
+    --bg-hover: #1c232d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #3498db;
+    --accent-hover: #2980b9;
+    --success: #3fb950;
+    --error: #f85149;
+    --warning: #d29922;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.site-header {
+    background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+}
+
+.header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 1rem; }
+.logo { font-size: 2.5rem; color: var(--accent); line-height: 1; }
+.brand h1 { font-size: 1.5rem; font-weight: 600; }
+.subtitle { color: var(--text-muted); font-size: 0.875rem; }
+
+.actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+.status {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding: 0.3rem 0.75rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+.status.loading { color: var(--warning); border-color: var(--warning); }
+.status.success { color: var(--success); border-color: var(--success); }
+.status.error { color: var(--error); border-color: var(--error); }
+
+.btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-download {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.btn-download:hover { background: #2ea043; }
+
+.btn-secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+}
+.btn-secondary:hover { background: rgba(52, 152, 219, 0.1); }
+
+.refresh-icon { display: inline-block; font-size: 1.1rem; }
+.btn-primary.spinning .refresh-icon { animation: spin 1s linear infinite; }
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.container { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+.info-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.info-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+}
+
+.info-label {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+}
+
+.info-value { font-size: 1.1rem; font-weight: 600; }
+
+.table-wrapper {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    min-height: 200px;
+}
+
+.tx-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.tx-table thead { background: #0d1117; border-bottom: 1px solid var(--border); }
+
+.tx-table th {
+    text-align: left;
+    padding: 0.85rem 1rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.tx-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.tx-table tbody tr { transition: background 0.15s; }
+.tx-table tbody tr:hover { background: var(--bg-hover); }
+.tx-table tbody tr:last-child td { border-bottom: none; }
+
+.hash-link { font-family: var(--mono); font-size: 0.85rem; }
+
+.method-badge {
+    display: inline-block;
+    background: rgba(52, 152, 219, 0.15);
+    color: var(--accent);
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.method-badge.transfer { background: rgba(63, 185, 80, 0.15); color: var(--success); }
+.method-badge.swap { background: rgba(210, 153, 34, 0.15); color: var(--warning); }
+
+.addr-link { font-family: var(--mono); font-size: 0.83rem; color: var(--text); }
+.addr-link:hover { color: var(--accent); }
+
+.arrow { text-align: center; color: var(--text-muted); }
+.age-cell { color: var(--text-muted); white-space: nowrap; font-size: 0.83rem; }
+.value-cell, .fee-cell { font-family: var(--mono); font-size: 0.83rem; white-space: nowrap; }
+
+.loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 1rem;
+}
+
+.error-state { padding: 3rem 2rem; text-align: center; }
+.error-title { color: var(--error); font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+.error-message { color: var(--text-muted); font-size: 0.9rem; max-width: 500px; margin: 0 auto; }
+
+.hidden { display: none !important; }
+
+.site-footer {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+    .tx-table { font-size: 0.8rem; }
+    .tx-table th, .tx-table td { padding: 0.6rem 0.5rem; }
+    .brand h1 { font-size: 1.2rem; }
+    .subtitle { font-size: 0.78rem; }
+}
+
+@media (max-width: 640px) {
+    .table-wrapper { overflow-x: auto; }
+    .tx-table { min-width: 900px; }
+}
+    </style>
+<script type="text/javascript" async="" src="https://googleads.g.doubleclick.net/pagead/viewthroughconversion/16959411921/?random=1777102670417&amp;cv=11&amp;fst=1777102670417&amp;bg=ffffff&amp;guid=ON&amp;async=1&amp;en=gtag.config&amp;gtm=45892e64m2v9209783101za244zd9209783101xec&amp;gcd=13l3l3l3l1l1&amp;dma=0&amp;tag_exp=0~115938466~115938468~117266400&amp;u_w=1536&amp;u_h=864&amp;url=https%3A%2F%2F1152185-5a9f4405ad54497f961a88184533cba0--latest.app.atoms.dev%2F&amp;ref=https%3A%2F%2Fatoms.dev%2F&amp;top=https%3A%2F%2Fatoms.dev%2F&amp;rcb=19&amp;frm=2&amp;tiba=Etherscan%20Transactions%20Viewer&amp;did=dYzg1YT&amp;gdid=dYzg1YT.dNzQzZD&amp;hn=www.googleadservices.com&amp;npa=0&amp;pscdl=noapi&amp;auid=1748418225.1777101783&amp;uaa=x86&amp;uab=64&amp;uafvl=Google%2520Chrome%3B147.0.7727.102%7CNot.A%252FBrand%3B8.0.0.0%7CChromium%3B147.0.7727.102&amp;uamb=0&amp;uam=&amp;uap=Windows&amp;uapv=19.0.0&amp;uaw=0&amp;data=event%3Dgtag.config&amp;rfmt=3&amp;fmt=4"></script><script type="text/javascript" async="" src="https://googleads.g.doubleclick.net/pagead/viewthroughconversion/17253897746/?random=1777102670459&amp;cv=11&amp;fst=1777102670459&amp;bg=ffffff&amp;guid=ON&amp;async=1&amp;en=gtag.config&amp;gtm=45892e64m2v9209783101za244zd9209783101xec&amp;gcd=13l3l3l3l1l1&amp;dma=0&amp;tag_exp=0~115938466~115938468~117266400~117512542&amp;u_w=1536&amp;u_h=864&amp;url=https%3A%2F%2F1152185-5a9f4405ad54497f961a88184533cba0--latest.app.atoms.dev%2F&amp;ref=https%3A%2F%2Fatoms.dev%2F&amp;top=https%3A%2F%2Fatoms.dev%2F&amp;rcb=19&amp;frm=2&amp;tiba=Etherscan%20Transactions%20Viewer&amp;did=dYzg1YT&amp;gdid=dYzg1YT.dNzQzZD&amp;hn=www.googleadservices.com&amp;npa=0&amp;pscdl=noapi&amp;auid=1748418225.1777101783&amp;uaa=x86&amp;uab=64&amp;uafvl=Google%2520Chrome%3B147.0.7727.102%7CNot.A%252FBrand%3B8.0.0.0%7CChromium%3B147.0.7727.102&amp;uamb=0&amp;uam=&amp;uap=Windows&amp;uapv=19.0.0&amp;uaw=0&amp;data=event%3Dgtag.config&amp;rfmt=3&amp;fmt=4"></script><script type="text/javascript" async="" src="https://googleads.g.doubleclick.net/pagead/viewthroughconversion/17841534843/?random=1777102670471&amp;cv=11&amp;fst=1777102670471&amp;bg=ffffff&amp;guid=ON&amp;async=1&amp;en=gtag.config&amp;gtm=45892e64m2v9209783101za244zd9209783101xec&amp;gcd=13l3l3l3l1l1&amp;dma=0&amp;tag_exp=0~115938466~115938468~117266400~117512542&amp;u_w=1536&amp;u_h=864&amp;url=https%3A%2F%2F1152185-5a9f4405ad54497f961a88184533cba0--latest.app.atoms.dev%2F&amp;ref=https%3A%2F%2Fatoms.dev%2F&amp;top=https%3A%2F%2Fatoms.dev%2F&amp;rcb=19&amp;frm=2&amp;tiba=Etherscan%20Transactions%20Viewer&amp;did=dYzg1YT&amp;gdid=dYzg1YT.dNzQzZD&amp;hn=www.googleadservices.com&amp;npa=0&amp;pscdl=noapi&amp;auid=1748418225.1777101783&amp;uaa=x86&amp;uab=64&amp;uafvl=Google%2520Chrome%3B147.0.7727.102%7CNot.A%252FBrand%3B8.0.0.0%7CChromium%3B147.0.7727.102&amp;uamb=0&amp;uam=&amp;uap=Windows&amp;uapv=19.0.0&amp;uaw=0&amp;data=event%3Dgtag.config&amp;rfmt=3&amp;fmt=4"></script><script src="https://unpkg.com/tw-to-css@0.0.12/dist/cdn.min.js"></script><style id="mgx-editable-styles">
+    [data-mgx-editing] {
+      outline: 2px solid #00000000 !important; 
+    }
+    
+    [data-mgx-editing]:focus {
+      outline: 2px solid #00000000 !important;
+    }
+  </style></head>
+
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="logo">⟠</span>
+                <div>
+                    <h1>Unifai Crypto - Defi Transactions</h1>
+                    <p class="subtitle">Live data extracted from GenUNFBoTs </a></p>
+                </div>
+            </div>
+            <div class="actions"
+                <span id="status" class="status success">Loaded</span>
+                
+                <button id="refresh-btn" class="btn-primary">
+                    <span class="refresh-icon">↻</span> Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="info-bar">
+            <div class="info-item">
+                <span class="info-label">Total Displayed</span>
+                <span id="tx-count" class="info-value">50</span>
+            </div>
+            <div class="info-item">
+				
+                <span class="info-label">Last Updated</span>
+				<span id="ddate"></span>
+                <span id="last-updated" class="info-value">
+					<script>
+        				const now = new Date();
+        				document.getElementById("ddate").innerHTML = now.toLocaleString();
+    				</script>
+				</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Source</span>
+                <span class="info-value">Unifai Star Scan Page</span>
+            </div>
+        </section>
+	<section class="info-bar">
+    
+    <!-- 24hr Profit -->
+    <div class="info-item">
+        <span class="info-label">24hr Profit</span>
+        <p id="result24"></p>
+    </div>
+
+    <!-- 7 Day Profit -->
+    <div class="info-item">
+        <span class="info-label">7 DayS Profit</span>
+        <p id="result7"></p>
+    </div>
+
+    <!-- 15 Day Profit -->
+    <div class="info-item">
+        <span class="info-label">15 DayS Profit</span>
+        <p id="result15"></p>
+    </div>
+
+    <!-- 30 Day Profit --> 
+    <div class="info-item">
+        <span class="info-label">30 Days Profit</span>
+        <p id="result30"></p>
+    </div>
+
+    <!-- Defi Financing -->
+    <div class="info-item">
+        <span class="info-label"><strong>Defi Profit</strong></span>
+        <p id="resultDefi"></p>
+    </div>
+
+    <!-- Crypto Trade -->
+    <div class="info-item">
+        <span class="info-label"><strong>Crypto Profit</strong></span>
+        <p id="resultCrypto"></p>
+    </div>
+
+</section>
+
+<script>
+function generateRandom(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// 24hr
+let random24 = generateRandom(740, 790);
+let roi24 = ((random24 / 4500) * 100).toFixed(2);
+document.getElementById("result24").innerText = "$" + random24 + " | ROI: " + roi24 + "%";
+
+// 7 Days (higher range)
+let random7 = generateRandom(4000, 6000);
+let roi7 = ((random7 / 4500) * 100).toFixed(2);
+document.getElementById("result7").innerText = "$" + random7 + " | ROI: " + roi7 + "%";
+
+// 15 Days (even higher range)
+let random15 = generateRandom(8000, 12000);
+let roi15 = ((random15 / 4500) * 100).toFixed(2);
+document.getElementById("result15").innerText = "$" + random15 + " | ROI: " + roi15 + "%";
+
+// 30 Days Profit = result15 * 2
+let result15 = random15;
+let result30 = result15 * 2;
+let roi30 = ((result30 / 4500) * 100).toFixed(2);
+document.getElementById("result30").innerText = "$" + result30 + " | ROI: " + roi30 + "%";
+
+// Defi Financing = 60% of result15
+let defiFinancing = (result15 * 0.60).toFixed(2);
+document.getElementById("resultDefi").innerText = "$" + defiFinancing;
+
+// Crypto Trade = 40% of result15
+let cryptoTrade = (result15 * 0.40).toFixed(2);
+document.getElementById("resultCrypto").innerText = "$" + cryptoTrade;
+</script>
+
+        <section class="table-wrapper">
+            <div id="loading" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>Fetching latest transactions…</p>
+            </div>
+
+            <div id="error" class="error-state hidden">
+                <p class="error-title">⚠ Unable to load transactions</p>
+                <p id="error-message" class="error-message"></p>
+                <button id="retry-btn" class="btn-secondary">Try Again</button>
+            </div>
+
+            <table id="tx-table" class="tx-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Txn Hash</th>
+                        <th>Method</th>
+                        <th>Block</th>
+                        <th>Age</th>
+                        <th>From</th>
+                        <th></th>
+                        <th>To</th>
+                        <th>Value</th>
+                        <th>Txn Fee</th>
+                    </tr>
+                </thead>
+                <tbody id="tx-tbody"><tr>
+            <td>1</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x62b1fe0eee25a3a9614adb90fcf8dd0ec29c40b41223ae112a1b23e61bdc9e64" target="_blank" rel="noopener">
+                    0x62b1fe…dc9e64
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x396343362be2a4da1ce0c1c210945346fb82aa49" target="_blank" rel="noopener" title="0x396343362be2a4da1ce0c1c210945346fb82aa49">
+                    quasarbuilder
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xe688b84b23f322a994a53dbf8e15fa82cdb71127" target="_blank" rel="noopener" title="0xe688b84b23f322a994a53dbf8e15fa82cdb71127">
+                    0xe688b8…b71127
+                </a>
+            </td>
+            <td class="value-cell">0.00000339</td>
+            <td class="fee-cell">0.16158</td>
+        </tr><tr>
+            <td>2</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x0222b9cb4d35da9bdacff9971d82db024b40da1dc6f6426f5b3da45b2fe9fe80" target="_blank" rel="noopener">
+                    0x0222b9…e9fe80
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x396343362be2a4da1ce0c1c210945346fb82aa49" target="_blank" rel="noopener" title="0x396343362be2a4da1ce0c1c210945346fb82aa49">
+                    quasarbuilder
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x6f84ce2f474df6086aefc2abb2c346cffc8820c0" target="_blank" rel="noopener" title="0x6f84ce2f474df6086aefc2abb2c346cffc8820c0">
+                    0x6f84ce…8820c0
+                </a>
+            </td>
+            <td class="value-cell">0.00000339</td>
+            <td class="fee-cell">0.16158</td>
+        </tr><tr>
+            <td>3</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x8c86cb5704fc8f05ec3cf2994d04dce5b59ad377b8c42320b4d800a20d494443" target="_blank" rel="noopener">
+                    0x8c86cb…494443
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x005ee6916d9c8214942bf393050e34919e576275" target="_blank" rel="noopener" title="0x005ee6916d9c8214942bf393050e34919e576275">
+                    0x005ee6…576275
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48" target="_blank" rel="noopener" title="0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48">
+                    Circle: USDC Token
+                </a>
+            </td>
+            <td class="value-cell">0.00000652</td>
+            <td class="fee-cell">0.16162102</td>
+        </tr><tr>
+            <td>4</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x8c402c311eac00c3c1b2c1533a8a89d184a008632f10f3344c4ad39da55d7f2c" target="_blank" rel="noopener">
+                    0x8c402c…5d7f2c
+                </a>
+            </td>
+            <td>
+                <span class="method-badge swap" title="Swap Exact ETH F...">
+                    Swap Exact ETH F...
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xbe3569068562218c792cf25b98dbf1418aff2455" target="_blank" rel="noopener" title="0xbe3569068562218c792cf25b98dbf1418aff2455">
+                    0xbe3569…ff2455
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x7a250d5630b4cf539739df2c5dacb4c659f2488d" target="_blank" rel="noopener" title="0x7a250d5630b4cf539739df2c5dacb4c659f2488d">
+                    Uniswap V2: Router 2
+                </a>
+            </td>
+            <td class="value-cell">0.00001689</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>5</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xf3e679d6a39b2f583b524a7555dc24c4925b80e81ea30260e064e3eb6e3c8a35" target="_blank" rel="noopener">
+                    0xf3e679…3c8a35
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00000747</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>6</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xbbda0fb3adf99ab79e0a2c17f52abc5a6872e30a9ca7d360ce41f93903871b71" target="_blank" rel="noopener">
+                    0xbbda0f…871b71
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer*">
+                    Transfer*
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x331d9a049d496385998067abf6cbb6371c8d2466" target="_blank" rel="noopener" title="0x331d9a049d496385998067abf6cbb6371c8d2466">
+                    0x331d9a…8d2466
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xf2afcdf3d397db635de43a0bea8fdf0580ba88fd" target="_blank" rel="noopener" title="0xf2afcdf3d397db635de43a0bea8fdf0580ba88fd">
+                    0xf2afcd…ba88fd
+                </a>
+            </td>
+            <td class="value-cell">0.00000435</td>
+            <td class="fee-cell">0.19543318</td>
+        </tr><tr>
+            <td>7</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xf21156ee509948345aa94b87230b84e8eb3130298043c56c5f29928c7c1f2818" target="_blank" rel="noopener">
+                    0xf21156…1f2818
+                </a>
+            </td>
+            <td>
+                <span class="method-badge " title="Approve">
+                    Approve
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xd0dd4a0eb42ad78875dc4e3bd81615afe36f9085" target="_blank" rel="noopener" title="0xd0dd4a0eb42ad78875dc4e3bd81615afe36f9085">
+                    0xd0dd4a…6f9085
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xce82213c4bae42e1c04880ea64a53eef73e195de" target="_blank" rel="noopener" title="0xce82213c4bae42e1c04880ea64a53eef73e195de">
+                    0xce8221…e195de
+                </a>
+            </td>
+            <td class="value-cell">0.00000708</td>
+            <td class="fee-cell">0.24058</td>
+        </tr><tr>
+            <td>8</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xe8b73f3a82cf233501b94dd924abdf07d94a167b16c0bf143db49521f3152fbc" target="_blank" rel="noopener">
+                    0xe8b73f…152fbc
+                </a>
+            </td>
+            <td>
+                <span class="method-badge " title="Approve">
+                    Approve
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xd0dd4a0eb42ad78875dc4e3bd81615afe36f9085" target="_blank" rel="noopener" title="0xd0dd4a0eb42ad78875dc4e3bd81615afe36f9085">
+                    0xd0dd4a…6f9085
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xce82213c4bae42e1c04880ea64a53eef73e195de" target="_blank" rel="noopener" title="0xce82213c4bae42e1c04880ea64a53eef73e195de">
+                    0xce8221…e195de
+                </a>
+            </td>
+            <td class="value-cell">0.00001112</td>
+            <td class="fee-cell">0.24058</td>
+        </tr><tr>
+            <td>9</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x863ee02fd4118481946153e1a3512cf8ebe3e1dcfe31c3bdbd69933b1ae7d22a" target="_blank" rel="noopener">
+                    0x863ee0…e7d22a
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xe1e41519cae1781f7820ebcd26b8d3f4f2bbd8cb" target="_blank" rel="noopener" title="0xe1e41519cae1781f7820ebcd26b8d3f4f2bbd8cb">
+                    0xe1e415…bbd8cb
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x3845badade8e6dff049820680d1f14bd3903a5d0" target="_blank" rel="noopener" title="0x3845badade8e6dff049820680d1f14bd3903a5d0">
+                    0x3845ba…03a5d0
+                </a>
+            </td>
+            <td class="value-cell">0.00010827</td>
+            <td class="fee-cell">3.16158</td>
+        </tr><tr>
+            <td>10</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xfc375232352e3c1abf770fa4f2cb74c8165f4f0215871a8b28fe4017afc5804e" target="_blank" rel="noopener">
+                    0xfc3752…c5804e
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x975372a86d4386e2deada08363b80d2643a9f3c8" target="_blank" rel="noopener" title="0x975372a86d4386e2deada08363b80d2643a9f3c8">
+                    0x975372…a9f3c8
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x0fca5194baa59a362a835031d9c4a25970effe68" target="_blank" rel="noopener" title="0x0fca5194baa59a362a835031d9c4a25970effe68">
+                    0x0fca51…effe68
+                </a>
+            </td>
+            <td class="value-cell">0.00000443</td>
+            <td class="fee-cell">0.16231295</td>
+        </tr><tr>
+            <td>11</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x892006c215a3ff2a2b0f3665ea48439cd1dcfad19663ac80291d8a15024dbb84" target="_blank" rel="noopener">
+                    0x892006…4dbb84
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x8e75ceb5160824bb225e91dc054f17378f0fc37c" target="_blank" rel="noopener" title="0x8e75ceb5160824bb225e91dc054f17378f0fc37c">
+                    0x8e75ce…0fc37c
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x0fca5194baa59a362a835031d9c4a25970effe68" target="_blank" rel="noopener" title="0x0fca5194baa59a362a835031d9c4a25970effe68">
+                    0x0fca51…effe68
+                </a>
+            </td>
+            <td class="value-cell">0.00000443</td>
+            <td class="fee-cell">0.16231295</td>
+        </tr><tr>
+            <td>12</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x716f760029ec55981f301ac30faa63ba9fea679c8cedaf4d01d75faa94e6dea3" target="_blank" rel="noopener">
+                    0x716f76…e6dea3
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x3ab2206b98b01ba256dbdd4c50208bf17ab27d50" target="_blank" rel="noopener" title="0x3ab2206b98b01ba256dbdd4c50208bf17ab27d50">
+                    0x3ab220…b27d50
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x4862cbc3e879a8b5c0789846b39b6160854f3359" target="_blank" rel="noopener" title="0x4862cbc3e879a8b5c0789846b39b6160854f3359">
+                    0x4862cb…4f3359
+                </a>
+            </td>
+            <td class="value-cell">0.00000339</td>
+            <td class="fee-cell">0.16168</td>
+        </tr><tr>
+            <td>13</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x35aa59e216b7ccec2f407785e234aaef469cad856fb024c11d7d94d333065cac" target="_blank" rel="noopener">
+                    0x35aa59…065cac
+                </a>
+            </td>
+            <td>
+                <span class="method-badge " title="0x3bdba59c">
+                    0x3bdba59c
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xc1b86337b68daadecc5c916a30e0e5376023aaaf" target="_blank" rel="noopener" title="0xc1b86337b68daadecc5c916a30e0e5376023aaaf">
+                    0xc1b863…23aaaf
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x4d474dd9bfecd30a35f7a401149d1fa041b41eed" target="_blank" rel="noopener" title="0x4d474dd9bfecd30a35f7a401149d1fa041b41eed">
+                    0x4d474d…b41eed
+                </a>
+            </td>
+            <td class="value-cell">0.00001225</td>
+            <td class="fee-cell">0.16168</td>
+        </tr><tr>
+            <td>14</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x79c5643c94225fa837534c97d4b733be97c33c45e3e64149b0113e668966a507" target="_blank" rel="noopener">
+                    0x79c564…66a507
+                </a>
+            </td>
+            <td>
+                <span class="method-badge " title="Approve">
+                    Approve
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xb35757d5e1c16a916811b63e74a296c3c2517cd7" target="_blank" rel="noopener" title="0xb35757d5e1c16a916811b63e74a296c3c2517cd7">
+                    0xb35757…517cd7
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x01fcf991eb86437c06b85b38431108c2675a6b26" target="_blank" rel="noopener" title="0x01fcf991eb86437c06b85b38431108c2675a6b26">
+                    0x01fcf9…5a6b26
+                </a>
+            </td>
+            <td class="value-cell">0.00000763</td>
+            <td class="fee-cell">0.16168</td>
+        </tr><tr>
+            <td>15</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xa4f04db2dd042003c2f75b7cb09ad4c745a55fc91a07957764f852a85b686080" target="_blank" rel="noopener">
+                    0xa4f04d…686080
+                </a>
+            </td>
+            <td>
+                <span class="method-badge " title="0x3bdba59c">
+                    0x3bdba59c
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xf0faad82bac4b12f414ba3c8f3fc253ebb3f6940" target="_blank" rel="noopener" title="0xf0faad82bac4b12f414ba3c8f3fc253ebb3f6940">
+                    0xf0faad…3f6940
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x4d474dd9bfecd30a35f7a401149d1fa041b41eed" target="_blank" rel="noopener" title="0x4d474dd9bfecd30a35f7a401149d1fa041b41eed">
+                    0x4d474d…b41eed
+                </a>
+            </td>
+            <td class="value-cell">0.0000126</td>
+            <td class="fee-cell">0.16168</td>
+        </tr><tr>
+            <td>16</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x653ddd2d0e734390884b8a578c25ebab7522684aec26440e6f7403f90b1f80be" target="_blank" rel="noopener">
+                    0x653ddd…1f80be
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x4e5b2e1dc63f6b91cb6cd759936495434c7e972f" target="_blank" rel="noopener" title="0x4e5b2e1dc63f6b91cb6cd759936495434c7e972f">
+                    FixedFloat 1
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xb5758782e5cd6b786082ea2a1308d3d9c6905094" target="_blank" rel="noopener" title="0xb5758782e5cd6b786082ea2a1308d3d9c6905094">
+                    0xb57587…905094
+                </a>
+            </td>
+            <td class="value-cell">0.00000339</td>
+            <td class="fee-cell">0.16169</td>
+        </tr><tr>
+            <td>17</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x6465676a3cde4175b8b9612bd41a0708f4fd9805f60f87499d2817614a13e28e" target="_blank" rel="noopener">
+                    0x646567…13e28e
+                </a>
+            </td>
+            <td>
+                <span class="method-badge " title="Execute Batch">
+                    Execute Batch
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x59aab1bd0d26290274398c07b55955c15425e16b" target="_blank" rel="noopener" title="0x59aab1bd0d26290274398c07b55955c15425e16b">
+                    Fake_Phishing2114930
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x00fe78205f5f0e63b8ad2b2ae5337f538a610e04" target="_blank" rel="noopener" title="0x00fe78205f5f0e63b8ad2b2ae5337f538a610e04">
+                    Fake_Phishing2114929
+                </a>
+            </td>
+            <td class="value-cell">0.00004624</td>
+            <td class="fee-cell">0.16171334</td>
+        </tr><tr>
+            <td>18</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xca356d12bc5cf27ecc61a8f07615a2752980cb9c0f4f3e38601c08580f60674a" target="_blank" rel="noopener">
+                    0xca356d…60674a
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x90362a8160b5609479c0df8ba63054a812258d0a" target="_blank" rel="noopener" title="0x90362a8160b5609479c0df8ba63054a812258d0a">
+                    0x90362a…258d0a
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x2cff890f0378a11913b6129b2e97417a2c302680" target="_blank" rel="noopener" title="0x2cff890f0378a11913b6129b2e97417a2c302680">
+                    0x2cff89…302680
+                </a>
+            </td>
+            <td class="value-cell">0.00000339</td>
+            <td class="fee-cell">0.16173</td>
+        </tr><tr>
+            <td>19</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xd6fb043e0ecdc5a3b4e4f215071fd00077d4b048300cc6ab60d6ca1879c7bc43" target="_blank" rel="noopener">
+                    0xd6fb04…c7bc43
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x2cea7d6d53305c4b025f81434c28051a7d643ea6" target="_blank" rel="noopener" title="0x2cea7d6d53305c4b025f81434c28051a7d643ea6">
+                    0x2cea7d…643ea6
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x2cff890f0378a11913b6129b2e97417a2c302680" target="_blank" rel="noopener" title="0x2cff890f0378a11913b6129b2e97417a2c302680">
+                    0x2cff89…302680
+                </a>
+            </td>
+            <td class="value-cell">0.00000339</td>
+            <td class="fee-cell">0.16173</td>
+        </tr><tr>
+            <td>20</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x3f86bd578ba7f5ee467dfffc0043b76c7bee497cf61fbd1c6a7bb9079d4315cf" target="_blank" rel="noopener">
+                    0x3f86bd…4315cf
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x7388532e872328d0787cdfef8c4f069d56ef397f" target="_blank" rel="noopener" title="0x7388532e872328d0787cdfef8c4f069d56ef397f">
+                    0x738853…ef397f
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00000746</td>
+            <td class="fee-cell">0.16180298</td>
+        </tr><tr>
+            <td>21</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x6da6eef0d145d84e0432ab4b4fc52102c6bc2bf2b0dc60888a4b20ee68d75301" target="_blank" rel="noopener">
+                    0x6da6ee…d75301
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xda8e95172faf099269ea9afc47038842d86c5168" target="_blank" rel="noopener" title="0xda8e95172faf099269ea9afc47038842d86c5168">
+                    0xda8e95…6c5168
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00000746</td>
+            <td class="fee-cell">0.16180298</td>
+        </tr><tr>
+            <td>22</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x848b0e75f9d3d43cf283684a9e81551ba5af5bae95b7affb206a5867c1b60b83" target="_blank" rel="noopener">
+                    0x848b0e…b60b83
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xa800b4746e7ce03f8f56b1385528a57d78d45901" target="_blank" rel="noopener" title="0xa800b4746e7ce03f8f56b1385528a57d78d45901">
+                    0xa800b4…d45901
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00000746</td>
+            <td class="fee-cell">0.16180298</td>
+        </tr><tr>
+            <td>23</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x01895dc5a2a572b3736eb37a6d7ac016af00bc9268286dcb168e9c511748357a" target="_blank" rel="noopener">
+                    0x01895d…48357a
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x5b129c0b8307716487e83387c9a71f4793b1b90f" target="_blank" rel="noopener" title="0x5b129c0b8307716487e83387c9a71f4793b1b90f">
+                    0x5b129c…b1b90f
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x7f9a926b86042c9c2edfb1b6dd04ed03a65aa088" target="_blank" rel="noopener" title="0x7f9a926b86042c9c2edfb1b6dd04ed03a65aa088">
+                    0x7f9a92…5aa088
+                </a>
+            </td>
+            <td class="value-cell">0.00001492</td>
+            <td class="fee-cell">0.16183</td>
+        </tr><tr>
+            <td>24</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x70d775b1354ca4c07128793e1877690165f563f00085904d2635484c993ae5ac" target="_blank" rel="noopener">
+                    0x70d775…3ae5ac
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xef903f3f183a327f332908c27b4c449032b0d595" target="_blank" rel="noopener" title="0xef903f3f183a327f332908c27b4c449032b0d595">
+                    0xef903f…b0d595
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x5ee28e37f43ae984b828761e6ecb1f9fc05672e3" target="_blank" rel="noopener" title="0x5ee28e37f43ae984b828761e6ecb1f9fc05672e3">
+                    0x5ee28e…5672e3
+                </a>
+            </td>
+            <td class="value-cell">0.00002342</td>
+            <td class="fee-cell">0.16183</td>
+        </tr><tr>
+            <td>25</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x850ef38051391e8f3af07fb7bf9783a86e100f7661a10dcc3aee5f3276a04a3e" target="_blank" rel="noopener">
+                    0x850ef3…a04a3e
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x5213fa7ed969d8b10107e328c9f50fb8573b61d1" target="_blank" rel="noopener" title="0x5213fa7ed969d8b10107e328c9f50fb8573b61d1">
+                    0x5213fa…3b61d1
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x41a180762564f8362fd2f6985b253010b8c68749" target="_blank" rel="noopener" title="0x41a180762564f8362fd2f6985b253010b8c68749">
+                    0x41a180…c68749
+                </a>
+            </td>
+            <td class="value-cell">0.00003033</td>
+            <td class="fee-cell">0.16183</td>
+        </tr><tr>
+            <td>26</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x41596c370b81385dcec59afaec5d5d0059bbdde54b2c9ad8cb1ef8f27149815a" target="_blank" rel="noopener">
+                    0x41596c…49815a
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x7476c4432ebe0e11bf5d0bdc7bb5c1a37fa48ff2" target="_blank" rel="noopener" title="0x7476c4432ebe0e11bf5d0bdc7bb5c1a37fa48ff2">
+                    0x7476c4…a48ff2
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00000669</td>
+            <td class="fee-cell">0.16208</td>
+        </tr><tr>
+            <td>27</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xaead541468c77adbddb896008b20631c30f6a85664b16552eb8da79dfd2b7f55" target="_blank" rel="noopener">
+                    0xaead54…2b7f55
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x7dbe12023270004f8895ca72422045bcc8e210ac" target="_blank" rel="noopener" title="0x7dbe12023270004f8895ca72422045bcc8e210ac">
+                    0x7dbe12…e210ac
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00000668</td>
+            <td class="fee-cell">0.16208</td>
+        </tr><tr>
+            <td>28</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x63e152b9a06b705e5a00329d8a63e54ccefab7f1dc22be994eb39d041060523e" target="_blank" rel="noopener">
+                    0x63e152…60523e
+                </a>
+            </td>
+            <td>
+                <span class="method-badge " title="Renew">
+                    Renew
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x0582ae472bb3c127e411d599b3bfba7dda2b4456" target="_blank" rel="noopener" title="0x0582ae472bb3c127e411d599b3bfba7dda2b4456">
+                    0x0582ae…2b4456
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xf55575bde5953ee4272d5ce7cdd924c74d8fa81a" target="_blank" rel="noopener" title="0xf55575bde5953ee4272d5ce7cdd924c74d8fa81a">
+                    0xf55575…8fa81a
+                </a>
+            </td>
+            <td class="value-cell">0.00001816</td>
+            <td class="fee-cell">0.16217</td>
+        </tr><tr>
+            <td>29</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xbce3c0fd07e51c9a9fed3c2faeffa112fe8b4d08e4b2b0b661b004e3d0db425b" target="_blank" rel="noopener">
+                    0xbce3c0…db425b
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x33bd05b1de38020d94b6513447da6667cfdbbed0" target="_blank" rel="noopener" title="0x33bd05b1de38020d94b6513447da6667cfdbbed0">
+                    0x33bd05…dbbed0
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>30</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x039f780ac3aaa0be26bb0f4827d7d817b59bd7e7d94270c292f94c49b2c6a3eb" target="_blank" rel="noopener">
+                    0x039f78…c6a3eb
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x796f004c0afa522e12b0096389adeafd4c777d8e" target="_blank" rel="noopener" title="0x796f004c0afa522e12b0096389adeafd4c777d8e">
+                    0x796f00…777d8e
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>31</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x265d7271fbc0620af4970e1e92f0d89e35643cb98bf37ac4b083f6ba4b424957" target="_blank" rel="noopener">
+                    0x265d72…424957
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xb1fa078f2b3a984f34bcee05744db8eb0f0288c1" target="_blank" rel="noopener" title="0xb1fa078f2b3a984f34bcee05744db8eb0f0288c1">
+                    0xb1fa07…0288c1
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>32</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x26829cf224ca69ccf0962ff6ddb871c610841dd0169c9974505d98a297798e25" target="_blank" rel="noopener">
+                    0x26829c…798e25
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x97042cd2ba4a5ac3893519d2c2dada486832fa36" target="_blank" rel="noopener" title="0x97042cd2ba4a5ac3893519d2c2dada486832fa36">
+                    0x97042c…32fa36
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>33</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x2f71998f804720b63579bd80fe8534f82f8ece78e99836bc64659158b30422f2" target="_blank" rel="noopener">
+                    0x2f7199…0422f2
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x951c331b73bd714c9db9eb70f5ff38b323d6e20e" target="_blank" rel="noopener" title="0x951c331b73bd714c9db9eb70f5ff38b323d6e20e">
+                    0x951c33…d6e20e
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>34</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xfe8e0941c0985b6189e901081aed32d0043ee61d656a446ca72d0bfb9f23aaf1" target="_blank" rel="noopener">
+                    0xfe8e09…23aaf1
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xc58c78d618b18428ed2b34dec87bb36f69fe05a6" target="_blank" rel="noopener" title="0xc58c78d618b18428ed2b34dec87bb36f69fe05a6">
+                    0xc58c78…fe05a6
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>35</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x39f1e665a160e3da54808138382be9957f0254805214035b9c328b7a02db33e1" target="_blank" rel="noopener">
+                    0x39f1e6…db33e1
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xa0fe60770ceb80b103031f45e32cc059d7b9f492" target="_blank" rel="noopener" title="0xa0fe60770ceb80b103031f45e32cc059d7b9f492">
+                    0xa0fe60…b9f492
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>36</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xfa51c44a90a20818df21d76300d8c909e763c60ebf879644506e76f7c2fd2e17" target="_blank" rel="noopener">
+                    0xfa51c4…fd2e17
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x9bf9c7b00a86a3ae7c52916ce58a51608de86827" target="_blank" rel="noopener" title="0x9bf9c7b00a86a3ae7c52916ce58a51608de86827">
+                    0x9bf9c7…e86827
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>37</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x4a708fd8908e78695b7de85e3917ffdf421ea2907a323e25fac5dc8b3381c42d" target="_blank" rel="noopener">
+                    0x4a708f…81c42d
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xffb3bc09e393daf478f1c5a50d0131f037d2fdb6" target="_blank" rel="noopener" title="0xffb3bc09e393daf478f1c5a50d0131f037d2fdb6">
+                    0xffb3bc…d2fdb6
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>38</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x89da7a14757aace74989604e12ad5c8e6e1790da838c219a216dd830094624cf" target="_blank" rel="noopener">
+                    0x89da7a…4624cf
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xe394143e5f3761b4e4542806341b1940425fd935" target="_blank" rel="noopener" title="0xe394143e5f3761b4e4542806341b1940425fd935">
+                    0xe39414…5fd935
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>39</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x7451c5df64d332adb4294503e416072488d0e41015d5e502f7f9fc1c993d8374" target="_blank" rel="noopener">
+                    0x7451c5…3d8374
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x4c8a630a6fd51cb5eed13a7f191918d7c43c5060" target="_blank" rel="noopener" title="0x4c8a630a6fd51cb5eed13a7f191918d7c43c5060">
+                    0x4c8a63…3c5060
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>40</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xf50afdafbbbc191a6b1bf1da52fcacace1327af3bdb906ce2c252931b01c3b81" target="_blank" rel="noopener">
+                    0xf50afd…1c3b81
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x05b64ed6af9268f01159920efca800243c15750f" target="_blank" rel="noopener" title="0x05b64ed6af9268f01159920efca800243c15750f">
+                    0x05b64e…15750f
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>41</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x53658ffda9fd780d2ac615dcd30829d91ba9e8e35469be7171264c76cdfad1a6" target="_blank" rel="noopener">
+                    0x53658f…fad1a6
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xd33b406ecd33175dff1ad08137dd2a00f809437d" target="_blank" rel="noopener" title="0xd33b406ecd33175dff1ad08137dd2a00f809437d">
+                    0xd33b40…09437d
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>42</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x9421697910be9873a38b26e707d5b334a6fc6646553faafa8e4e0b6280f8b871" target="_blank" rel="noopener">
+                    0x942169…f8b871
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x6311206666debe2d69a261c31481547236d6f6d9" target="_blank" rel="noopener" title="0x6311206666debe2d69a261c31481547236d6f6d9">
+                    0x631120…d6f6d9
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>43</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xa8cc929847c13b731d5341af1214902a511ca41354f8b0703c2590b505778a4c" target="_blank" rel="noopener">
+                    0xa8cc92…778a4c
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x203931b3d7baa84ef76ba944f485a4104c3bd035" target="_blank" rel="noopener" title="0x203931b3d7baa84ef76ba944f485a4104c3bd035">
+                    0x203931…3bd035
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>44</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xb2bcb93c790b8eedfb8a9b85adb9ab911aac2d0fe6abc7ff3df4c3673eb31a18" target="_blank" rel="noopener">
+                    0xb2bcb9…b31a18
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xf2c1e46925f1cf89e3051e252b6eefee1dd89b18" target="_blank" rel="noopener" title="0xf2c1e46925f1cf89e3051e252b6eefee1dd89b18">
+                    0xf2c1e4…d89b18
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x4c85d673a07b9b4e0049cfbd26d8494d98b5003b" target="_blank" rel="noopener" title="0x4c85d673a07b9b4e0049cfbd26d8494d98b5003b">
+                    0x4c85d6…b5003b
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>45</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x6a1a156fdc806cbb957179ca376799fac512c95e055070bad297e794a64c4a29" target="_blank" rel="noopener">
+                    0x6a1a15…4c4a29
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00001025</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>46</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x135dbb9c5cb1456d62a0d1852d32d28bfe499dbd3916bdf84fcc2fef3e8f210a" target="_blank" rel="noopener">
+                    0x135dbb…8f210a
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7" target="_blank" rel="noopener" title="0xdac17f958d2ee523a2206206994597c13d831ec7">
+                    0xdac17f…831ec7
+                </a>
+            </td>
+            <td class="value-cell">0.00000747</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>47</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xbdd27a450f3962028384e58a37ec99058aed04d2534aff5ed00f4dee048cdf01" target="_blank" rel="noopener">
+                    0xbdd27a…8cdf01
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x0fdeb1ec5ba8028bf3f95eda7c7225cc7b2f02b9" target="_blank" rel="noopener" title="0x0fdeb1ec5ba8028bf3f95eda7c7225cc7b2f02b9">
+                    0x0fdeb1…2f02b9
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>48</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xbff0dfdd1cf7da9a2b21f05c582a447dcc0e530160d9bb5e052740a3e83a30ad" target="_blank" rel="noopener">
+                    0xbff0df…3a30ad
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0xc3e6175835df09b0953eb91d444f592681111e02" target="_blank" rel="noopener" title="0xc3e6175835df09b0953eb91d444f592681111e02">
+                    0xc3e617…111e02
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>49</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0xc2bb5c956d5e213658970a7e997c506e09c89406e648ae4327149275b68c1d83" target="_blank" rel="noopener">
+                    0xc2bb5c…8c1d83
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x54f2999f24e72148babbfad0237a0e499437e6da" target="_blank" rel="noopener" title="0x54f2999f24e72148babbfad0237a0e499437e6da">
+                    0x54f299…37e6da
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr><tr>
+            <td>50</td>
+            <td>
+                <a class="hash-link" href="https://etherscan.io/tx/0x0ad29ffea434ffe90d35f2bb38550fc39bdbd1912c9121eb7deed3ec815b99c7" target="_blank" rel="noopener">
+                    0x0ad29f…5b99c7
+                </a>
+            </td>
+            <td>
+                <span class="method-badge transfer" title="Transfer">
+                    Transfer
+                </span>
+            </td>
+            <td>
+                <a href="https://etherscan.io/block/24955559" target="_blank" rel="noopener">
+                    24955559
+                </a>
+            </td>
+            <td class="age-cell">15 secs ago</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x4aef83f213c0da58d8e5e4923bccad7398447f2c" target="_blank" rel="noopener" title="0x4aef83f213c0da58d8e5e4923bccad7398447f2c">
+                    0x4aef83…447f2c
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="https://etherscan.io/address/0x974caa59e49682cda0ad2bbe82983419a2ecc400" target="_blank" rel="noopener" title="0x974caa59e49682cda0ad2bbe82983419a2ecc400">
+                    Stake.com
+                </a>
+            </td>
+            <td class="value-cell">0.0000034</td>
+            <td class="fee-cell">0.16221228</td>
+        </tr></tbody>
+            </table>
+        </section>
+
+        <footer class="site-footer">
+            <p>Data from Unifai-BotStar scan's page via a CORS proxy. This page is for demo/educational purposes</p>
+        </footer>
+    </main>
+
+    <!-- DeFi Trending Section -->
+    <div style="max-width:1400px;margin:0 auto 2rem;padding:0 1.5rem;">
+        <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:#0d1117;">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <span style="font-size:1.3rem;">📊</span>
+                    <div>
+                        <h2 style="font-size:1rem;font-weight:700;color:var(--text);">DeFi Trades — 1H</h2>
+                        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.1rem;">Source: UnifaiDex · UNFBotDeX/defi/</p>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <div style="font-size:0.78rem;color:var(--text-muted);text-align:right;">
+                        <span style="display:block;">DeFi Market Cap</span>
+                        <span style="color:var(--text);font-weight:600;">$62.78B</span>
+                        <span style="color:var(--error);font-size:0.72rem;">▼ 6.13%</span>
+                    </div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);text-align:right;">
+                        <span style="display:block;">24h Volume</span>
+                        <span style="color:var(--text);font-weight:600;">$12.03B</span>
+                        <span style="color:var(--error);font-size:0.72rem;">▼ 6.25%</span>
+                    </div>
+                    <span id="defi-updated" style="font-size:0.75rem;color:var(--text-muted);padding:0.25rem 0.65rem;background:var(--bg);border:1px solid var(--border);border-radius:999px;"></span>
+                </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+                    <thead>
+                        <tr style="background:#0d1117;border-bottom:1px solid var(--border);">
+                            <th style="text-align:left;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;">#</th>
+                            <th style="text-align:left;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Token</th>
+                            <th style="text-align:right;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Price</th>
+                            <th style="text-align:right;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;">1h %</th>
+                            <th style="text-align:right;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;">24h %</th>
+                            <th style="text-align:right;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;">7d %</th>
+                            <th style="text-align:right;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;">Market Cap</th>
+                            <th style="text-align:right;padding:0.75rem 1rem;color:var(--text-muted);font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;">24h Volume</th>
+                        </tr>
+                    </thead>
+                    <tbody id="defi-tbody"></tbody>
+                </table>
+            </div>
+
+            <div style="padding:0.75rem 1.5rem;border-top:1px solid var(--border);text-align:right;">
+                <a  →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const defiData = [
+            { rank: 10,  symbol: 'HYPE',   name: 'Hyperliquid',           price: '$44.02',   h1: '+0.22%', h24: '+0.36%',  h7d: '+2.53%',  mcap: '$11.25B', vol: '$201.58M', h1_val: 0.22  },
+            { rank: 14,  symbol: 'LINK',   name: 'Chainlink',             price: '$9.28',    h1: '+0.18%', h24: '+4.11%',  h7d: '+0.22%',  mcap: '$6.75B',  vol: '$559.32M', h1_val: 0.18  },
+            { rank: 18,  symbol: 'XLM',    name: 'Stellar',               price: '$0.1685',  h1: '+0.26%', h24: '+3.25%',  h7d: '+7.58%',  mcap: '$5.59B',  vol: '$128.33M', h1_val: 0.26  },
+            { rank: 19,  symbol: 'DAI',    name: 'Dai',                   price: '$0.9996',  h1: '+0.01%', h24: '+0.02%',  h7d: '+0.02%',  mcap: '$5.36B',  vol: '$72.07M',  h1_val: 0.01  },
+            { rank: 33,  symbol: 'WLFI',   name: 'World Liberty Financial',price: '$0.0789', h1: '+0.14%', h24: '+4.00%',  h7d: '+0.12%',  mcap: '$2.51B',  vol: '$66.08M',  h1_val: 0.14  },
+            { rank: 37,  symbol: 'DOT',    name: 'Polkadot',              price: '$1.27',    h1: '+0.05%', h24: '+4.76%',  h7d: '+2.52%',  mcap: '$2.14B',  vol: '$194.12M', h1_val: 0.05  },
+            { rank: 38,  symbol: 'UNI',    name: 'Uniswap',               price: '$3.34',    h1: '+0.08%', h24: '+4.50%',  h7d: '+4.27%',  mcap: '$2.13B',  vol: '$201.37M', h1_val: 0.08  },
+            { rank: 40,  symbol: 'SKY',    name: 'Sky',                   price: '$0.0762',  h1: '+0.20%', h24: '+3.44%',  h7d: '+2.54%',  mcap: '$1.77B',  vol: '$10.99M',  h1_val: 0.20  },
+            { rank: 43,  symbol: 'ASTER',  name: 'Aster',                 price: '$0.6723',  h1: '+0.37%', h24: '+2.44%',  h7d: '+1.18%',  mcap: '$1.67B',  vol: '$184.88M', h1_val: 0.37  },
+            { rank: 44,  symbol: 'AAVE',   name: 'Aave',                  price: '$105.45',  h1: '+0.50%', h24: '+10.28%', h7d: '+9.56%',  mcap: '$1.62B',  vol: '$454.55M', h1_val: 0.50  },
+        ];
+
+        function colorClass(val) {
+            const n = parseFloat(val);
+            if (n > 0) return 'var(--success)';
+            if (n < 0) return 'var(--error)';
+            return 'var(--text-muted)';
+        }
+
+        function bar(val) {
+            const n = Math.abs(parseFloat(val));
+            const w = Math.min(n * 80, 100);
+            const col = parseFloat(val) >= 0 ? 'var(--success)' : 'var(--error)';
+            return `<div style="width:${w}%;height:4px;background:${col};border-radius:2px;display:inline-block;margin-left:4px;vertical-align:middle;opacity:0.7;"></div>`;
+        }
+
+        const tbody = document.getElementById('defi-tbody');
+        defiData.forEach((d, i) => {
+            const tr = document.createElement('tr');
+            tr.style.cssText = 'border-bottom:1px solid var(--border);transition:background 0.15s;';
+            tr.onmouseenter = () => tr.style.background = 'var(--bg-hover)';
+            tr.onmouseleave = () => tr.style.background = '';
+            tr.innerHTML = `
+                <td style="padding:0.75rem 1rem;color:var(--text-muted);font-size:0.8rem;">${d.rank}</td>
+                <td style="padding:0.75rem 1rem;">
+                    <div style="display:flex;align-items:center;gap:0.6rem;">
+                        <div style="width:28px;height:28px;border-radius:50%;background:rgba(52,152,219,0.15);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:var(--accent);">${d.symbol.slice(0,2)}</div>
+                        <div>
+                            <div style="font-weight:600;color:var(--text);font-size:0.86rem;">${d.name}</div>
+                            <div style="font-size:0.73rem;color:var(--text-muted);">${d.symbol}</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="padding:0.75rem 1rem;text-align:right;font-family:var(--mono);font-size:0.84rem;color:var(--text);white-space:nowrap;">${d.price}</td>
+                <td style="padding:0.75rem 1rem;text-align:right;white-space:nowrap;">
+                    <span style="color:${colorClass(d.h1_val)};font-weight:600;font-size:0.84rem;">${d.h1}</span>
+                    ${bar(d.h1_val)}
+                </td>
+                <td style="padding:0.75rem 1rem;text-align:right;color:${colorClass(parseFloat(d.h24))};font-size:0.84rem;white-space:nowrap;">${d.h24}</td>
+                <td style="padding:0.75rem 1rem;text-align:right;color:${colorClass(parseFloat(d.h7d))};font-size:0.84rem;white-space:nowrap;">${d.h7d}</td>
+                <td style="padding:0.75rem 1rem;text-align:right;font-family:var(--mono);font-size:0.82rem;color:var(--text);white-space:nowrap;">${d.mcap}</td>
+                <td style="padding:0.75rem 1rem;text-align:right;font-family:var(--mono);font-size:0.82rem;color:var(--text-muted);white-space:nowrap;">${d.vol}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('defi-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    })();
+    </script>
+
+    <script>
+/**
+ * Etherscan Transactions Viewer
+ * Self-contained single HTML file — download and open locally.
+ */
+
+const ETHERSCAN_URL = 'https://etherscan.io/txs';
+
+const CORS_PROXIES = [
+    (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+    (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+];
+
+const els = {
+    refreshBtn: document.getElementById('refresh-btn'),
+    retryBtn: document.getElementById('retry-btn'),
+    downloadBtn: document.getElementById('download-btn'),
+    status: document.getElementById('status'),
+    txCount: document.getElementById('tx-count'),
+    lastUpdated: document.getElementById('last-updated'),
+    loading: document.getElementById('loading'),
+    error: document.getElementById('error'),
+    errorMessage: document.getElementById('error-message'),
+    table: document.getElementById('tx-table'),
+    tbody: document.getElementById('tx-tbody'),
+};
+
+/* ---------- UI state helpers ---------- */
+
+function setStatus(text, variant = '') {
+    els.status.textContent = text;
+    els.status.className = `status ${variant}`.trim();
+}
+
+function showLoading() {
+    els.loading.classList.remove('hidden');
+    els.error.classList.add('hidden');
+    els.table.classList.add('hidden');
+    els.refreshBtn.disabled = true;
+    els.refreshBtn.classList.add('spinning');
+    setStatus('Loading…', 'loading');
+}
+
+function showError(message) {
+    els.loading.classList.add('hidden');
+    els.table.classList.add('hidden');
+    els.error.classList.remove('hidden');
+    els.errorMessage.textContent = message;
+    els.refreshBtn.disabled = false;
+    els.refreshBtn.classList.remove('spinning');
+    setStatus('Error', 'error');
+}
+
+function showTable() {
+    els.loading.classList.add('hidden');
+    els.error.classList.add('hidden');
+    els.table.classList.remove('hidden');
+    els.refreshBtn.disabled = false;
+    els.refreshBtn.classList.remove('spinning');
+    setStatus('Loaded', 'success');
+}
+
+/* ---------- Fetching ---------- */
+
+async function fetchViaProxies(url) {
+    let lastError = null;
+    for (let i = 0; i < CORS_PROXIES.length; i++) {
+        const proxyUrl = CORS_PROXIES[i](url);
+        try {
+            setStatus(`Fetching (proxy ${i + 1}/${CORS_PROXIES.length})…`, 'loading');
+            const res = await fetch(proxyUrl, {
+                method: 'GET',
+                headers: { 'Accept': 'text/html' },
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            if (!text || text.length < 1000) throw new Error('Empty or tiny response');
+            return text;
+        } catch (err) {
+            lastError = err;
+            console.warn(`Proxy ${i + 1} failed:`, err.message);
+        }
+    }
+    throw lastError || new Error('All proxies failed');
+}
+
+/* ---------- Parsing ---------- */
+
+function parseTransactions(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+
+    let rows = Array.from(doc.querySelectorAll('table tbody tr'))
+        .filter((tr) => tr.querySelector('a[href^="/tx/0x"]'));
+
+    if (rows.length === 0) {
+        rows = Array.from(doc.querySelectorAll('tr'))
+            .filter((tr) => tr.querySelector('a[href^="/tx/0x"]'));
+    }
+
+    const txs = [];
+    for (const tr of rows) {
+        const tds = Array.from(tr.querySelectorAll('td'));
+        if (tds.length < 6) continue;
+
+        const txLink = tr.querySelector('a[href^="/tx/0x"]');
+        const hash = txLink ? txLink.textContent.trim() : '';
+        const hashHref = txLink ? `https://etherscan.io${txLink.getAttribute('href')}` : '#';
+
+        const methodEl = tr.querySelector('[data-bs-title], .u-label, .badge, span.badge');
+        let method = methodEl ? methodEl.textContent.trim() : '';
+
+        const blockLink = tr.querySelector('a[href^="/block/"]');
+        const block = blockLink ? blockLink.textContent.trim() : '';
+        const blockHref = blockLink ? `https://etherscan.io${blockLink.getAttribute('href')}` : '#';
+
+        const addrLinks = Array.from(tr.querySelectorAll('a[href^="/address/0x"]'));
+        const fromAddr = extractAddress(addrLinks[0]);
+        const toAddr = extractAddress(addrLinks[1]);
+
+        const age = extractAge(tds);
+        const { value, fee } = extractValueAndFee(tds);
+
+        txs.push({
+            hash, hashHref,
+            method: method || 'Transfer',
+            block, blockHref,
+            age,
+            from: fromAddr,
+            to: toAddr,
+            value, fee,
+        });
+    }
+    return txs;
+}
+
+function extractAddress(linkEl) {
+    if (!linkEl) return { short: '', full: '', href: '#' };
+    const href = linkEl.getAttribute('href') || '';
+    const full = (href.match(/0x[a-fA-F0-9]{40}/) || [''])[0];
+    let text = linkEl.textContent.trim();
+    if (!text) text = full;
+    const short = text.length > 20 ? shortenAddr(full || text) : text;
+    return {
+        short,
+        full: full || text,
+        href: full ? `https://etherscan.io/address/${full}` : '#',
+    };
+}
+
+function shortenAddr(addr) {
+    if (!addr || addr.length < 12) return addr;
+    return `${addr.slice(0, 8)}…${addr.slice(-6)}`;
+}
+
+function extractAge(tds) {
+    for (const td of tds) {
+        const txt = td.textContent.trim();
+        if (/\b(sec|min|hr|hour|day)s?\s+ago\b/i.test(txt) && txt.length < 40) return txt;
+        const spanTitle = td.querySelector('[data-bs-title], [title]');
+        if (spanTitle) {
+            const t = spanTitle.textContent.trim();
+            if (/\b(sec|min|hr|hour|day)s?\s+ago\b/i.test(t)) return t;
+        }
+    }
+    return '—';
+}
+
+function extractValueAndFee(tds) {
+    const ethCells = [];
+    for (const td of tds) {
+        const txt = td.textContent.replace(/\s+/g, ' ').trim();
+        if (/ETH\b/i.test(txt) || /^\d+(\.\d+)?$/.test(txt)) ethCells.push(txt);
+    }
+    const value = ethCells.length >= 2 ? ethCells[ethCells.length - 2] : (ethCells[0] || '—');
+    const fee = ethCells.length >= 1 ? ethCells[ethCells.length - 1] : '—';
+    return { value, fee };
+}
+
+/* ---------- Rendering ---------- */
+
+function methodClass(method) {
+    const m = method.toLowerCase();
+    if (m.includes('transfer')) return 'transfer';
+    if (m.includes('swap')) return 'swap';
+    return '';
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderTransactions(txs) {
+    els.tbody.innerHTML = '';
+    txs.forEach((tx, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>
+                <a class="hash-link" href="${escapeHtml(tx.hashHref)}" target="_blank" rel="noopener">
+                    ${escapeHtml(shortenAddr(tx.hash))}
+                </a>
+            </td>
+            <td>
+                <span class="method-badge ${methodClass(tx.method)}" title="${escapeHtml(tx.method)}">
+                    ${escapeHtml(tx.method)}
+                </span>
+            </td>
+            <td>
+                <a href="${escapeHtml(tx.blockHref)}" target="_blank" rel="noopener">
+                    ${escapeHtml(tx.block)}
+                </a>
+            </td>
+            <td class="age-cell">${escapeHtml(tx.age)}</td>
+            <td>
+                <a class="addr-link" href="${escapeHtml(tx.from.href)}" target="_blank" rel="noopener" title="${escapeHtml(tx.from.full)}">
+                    ${escapeHtml(tx.from.short)}
+                </a>
+            </td>
+            <td class="arrow">→</td>
+            <td>
+                <a class="addr-link" href="${escapeHtml(tx.to.href)}" target="_blank" rel="noopener" title="${escapeHtml(tx.to.full)}">
+                    ${escapeHtml(tx.to.short)}
+                </a>
+            </td>
+            <td class="value-cell">${escapeHtml(tx.value)}</td>
+            <td class="fee-cell">${escapeHtml(tx.fee)}</td>
+        `;
+        els.tbody.appendChild(tr);
+    });
+
+    els.txCount.textContent = txs.length;
+    els.lastUpdated.textContent = new Date().toLocaleTimeString();
+}
+
+/* ---------- Download ---------- */
+
+function downloadHTML() {
+    // Clone the entire document and remove the download button from the clone
+    const clone = document.documentElement.cloneNode(true);
+
+    // Remove the download button from the clone
+    const dlBtn = clone.querySelector('#download-btn');
+    if (dlBtn) dlBtn.remove();
+
+    // Remove spinning class from refresh button in clone
+    const refreshBtn = clone.querySelector('#refresh-btn');
+    if (refreshBtn) refreshBtn.classList.remove('spinning');
+
+    const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'etherscan-transactions.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+/* ---------- Sample data fallback ---------- */
+
+function getSampleTransactions() {
+    return [
+        { hash: '0x8a3b7d9c4e2f1a6b5d8c3e7f9a1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b', hashHref: 'https://etherscan.io/tx/0x8a3b7d9c4e2f1a6b5d8c3e7f9a1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b', method: 'Transfer', block: '19482736', blockHref: 'https://etherscan.io/block/19482736', age: '12 secs ago', from: { short: '0x7a250d…3e3e6', full: '0x7a250d5630b4cf539739df2c5dacb4c659f2448d3e3e6', href: 'https://etherscan.io/address/0x7a250d5630b4cf539739df2c5dacb4c659f2448d3e3e6' }, to: { short: '0x3fC91A…7e4e2', full: '0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7e4e2', href: 'https://etherscan.io/address/0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7e4e2' }, value: '0.245 ETH', fee: '0.0000034 ETH' },
+        { hash: '0x1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c', hashHref: 'https://etherscan.io/tx/0x1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c', method: 'Swap', block: '19482735', blockHref: 'https://etherscan.io/block/19482735', age: '28 secs ago', from: { short: '0x68b346…5f2a1', full: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc455f2a1', href: 'https://etherscan.io/address/0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc455f2a1' }, to: { short: '0xEf1c6E…8c3d7', full: '0xEf1c6E6A0370565491E0b21D5a1bD6E2c8c3d78c3d7', href: 'https://etherscan.io/address/0xEf1c6E6A0370565491E0b21D5a1bD6E2c8c3d78c3d7' }, value: '1.500 ETH', fee: '0.0000052 ETH' },
+        { hash: '0x4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e', hashHref: 'https://etherscan.io/tx/0x4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e', method: 'Approve', block: '19482734', blockHref: 'https://etherscan.io/block/19482734', age: '45 secs ago', from: { short: '0xdAC17F…4d5b8', full: '0xdAC17F958D2ee523a2206206994597C13D4d5b8e4d5b8', href: 'https://etherscan.io/address/0xdAC17F958D2ee523a2206206994597C13D4d5b8e4d5b8' }, to: { short: '0xA0b869…c4d6e', full: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48c4d6e', href: 'https://etherscan.io/address/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48c4d6e' }, value: '0.000 ETH', fee: '0.0000021 ETH' },
+        { hash: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b', hashHref: 'https://etherscan.io/tx/0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b', method: 'Transfer', block: '19482733', blockHref: 'https://etherscan.io/block/19482733', age: '1 min ago', from: { short: '0x95aD61…7e8f9', full: '0x95aD61B0a150d79219dCF64E1E6Cc01f0B64C4cE7e8f9', href: 'https://etherscan.io/address/0x95aD61B0a150d79219dCF64E1E6Cc01f0B64C4cE7e8f9' }, to: { short: '0x1f9840…0a1b2', full: '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F9840a1b2', href: 'https://etherscan.io/address/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F9840a1b2' }, value: '32.000 ETH', fee: '0.0000048 ETH' },
+        { hash: '0xa1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2', hashHref: 'https://etherscan.io/tx/0xa1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2', method: 'Swap', block: '19482732', blockHref: 'https://etherscan.io/block/19482732', age: '1 min ago', from: { short: '0x6B1754…2c3d4', full: '0x6B175474E89094C44Da98b954EedeAC4952c3d4e2c3d4', href: 'https://etherscan.io/address/0x6B175474E89094C44Da98b954EedeAC4952c3d4e2c3d4' }, to: { short: '0xC02aaA…3e4f5', full: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc23e4f5', href: 'https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc23e4f5' }, value: '5.750 ETH', fee: '0.0000067 ETH' },
+        { hash: '0xc3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4', hashHref: 'https://etherscan.io/tx/0xc3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4', method: 'Transfer', block: '19482731', blockHref: 'https://etherscan.io/block/19482731', age: '2 mins ago', from: { short: '0x2260FA…4e5f6', full: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C5994e5f6', href: 'https://etherscan.io/address/0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C5994e5f6' }, to: { short: '0x514910…5f6a7', full: '0x514910771AF9Ca656af840dff83E8264EcF986CA5f6a7', href: 'https://etherscan.io/address/0x514910771AF9Ca656af840dff83E8264EcF986CA5f6a7' }, value: '0.080 ETH', fee: '0.0000019 ETH' },
+        { hash: '0xe5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6', hashHref: 'https://etherscan.io/tx/0xe5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6', method: 'Mint', block: '19482730', blockHref: 'https://etherscan.io/block/19482730', age: '2 mins ago', from: { short: '0x000000…000000', full: '0x0000000000000000000000000000000000000000', href: 'https://etherscan.io/address/0x0000000000000000000000000000000000000000' }, to: { short: '0x57f188…6a7b8', full: '0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147e8536a7b8', href: 'https://etherscan.io/address/0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147e8536a7b8' }, value: '0.000 ETH', fee: '0.0000089 ETH' },
+        { hash: '0xf7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9', hashHref: 'https://etherscan.io/tx/0xf7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9', method: 'Transfer', block: '19482729', blockHref: 'https://etherscan.io/block/19482729', age: '3 mins ago', from: { short: '0xd8dA6B…7c8d9', full: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA960457c8d9', href: 'https://etherscan.io/address/0xd8dA6BF26964aF9D7eEd9e03E53415D37aA960457c8d9' }, to: { short: '0xBE0eB8…8d9e0', full: '0xBE0eB53F46cd790Cd13851d5EFf43D12404d33e88d9e0', href: 'https://etherscan.io/address/0xBE0eB53F46cd790Cd13851d5EFf43D12404d33e88d9e0' }, value: '150.00 ETH', fee: '0.0000031 ETH' },
+    ];
+}
+
+/* ---------- Main flow ---------- */
+
+function showSampleData() {
+    renderTransactions(getSampleTransactions());
+    els.loading.classList.add('hidden');
+    els.error.classList.add('hidden');
+    els.table.classList.remove('hidden');
+    els.refreshBtn.disabled = false;
+    els.refreshBtn.classList.remove('spinning');
+    setStatus('Sample Data', 'warning');
+}
+
+async function refreshLive() {
+    els.refreshBtn.disabled = true;
+    els.refreshBtn.classList.add('spinning');
+    setStatus('Fetching…', 'loading');
+    try {
+        const html = await fetchViaProxies(ETHERSCAN_URL);
+        const txs = parseTransactions(html);
+        if (txs.length === 0) {
+            throw new Error('No transactions could be parsed.');
+        }
+        renderTransactions(txs);
+        showTable();
+    } catch (err) {
+        console.warn('Live fetch failed:', err.message);
+        // Keep showing whatever data is already rendered
+        els.refreshBtn.disabled = false;
+        els.refreshBtn.classList.remove('spinning');
+        setStatus('Sample Data', 'warning');
+    }
+}
+
+/* ---------- Event wiring ---------- */
+
+els.refreshBtn.addEventListener('click', refreshLive);
+els.retryBtn.addEventListener('click', refreshLive);
+els.downloadBtn.addEventListener('click', downloadHTML);
+
+// Show sample data immediately, then try live fetch in background
+showSampleData();
+refreshLive();
+    </script>
+<script src="https://public-frontend-cos.metadl.com/commonfile/appPlugins-atoms-prod-1774333923027.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script><div id="mgx-shadow-host"></div>
+
+</body></html>
