@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UnifAI · Trading Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <style>
+    /* ── Reset & Tokens ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg0: #080c10;
+      --bg1: #0d1117;
+      --bg2: #131920;
+      --bg3: #1a2230;
+      --border: rgba(99,180,255,0.10);
+      --border-hi: rgba(99,180,255,0.22);
+
+      --text-pri: #e6edf3;
+      --text-sec: #8b949e;
+      --text-dim: #3d4450;
+
+      --accent:   #00e5a0;
+      --accent2:  #00b8d4;
+      --long:     #00e5a0;
+      --short:    #ff5370;
+      --warn:     #ffa726;
+      --info:     #00b8d4;
+
+      --glow-g:   rgba(0,229,160,0.12);
+      --glow-r:   rgba(255,83,112,0.12);
+      --glow-b:   rgba(0,184,212,0.10);
+
+      --font-mono: 'IBM Plex Mono', monospace;
+      --font-ui:   'Space Grotesk', sans-serif;
+
+      --r-sm: 4px;
+      --r-md: 8px;
+      --r-lg: 12px;
+      --r-xl: 16px;
+    }
+
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg0);
+      color: var(--text-pri);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Scanline overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+    }
+
+    /* ── Layout ── */
+    .shell { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 260px;
+      background: var(--bg1);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-logo {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: #000; letter-spacing: -0.5px;
+    }
+    .brand-name { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand-name span { color: var(--accent); }
+    .brand-sub { font-size: 11px; color: var(--text-sec); font-family: var(--font-mono); letter-spacing: 0.5px; }
+
+    .nav { padding: 16px 12px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: var(--r-md);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s; color: var(--text-sec);
+      border: 1px solid transparent; margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--bg3); color: var(--text-pri); }
+    .nav-item.active {
+      background: rgba(0,229,160,0.08);
+      border-color: rgba(0,229,160,0.20);
+      color: var(--accent);
+    }
+    .nav-icon { width: 16px; text-align: center; font-size: 14px; }
+
+    /* Sidebar signal card */
+    .sig-card {
+      margin: 0 12px 12px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px;
+      transition: border-color 0.3s;
+    }
+    .sig-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .sig-pair { font-size: 11px; font-family: var(--font-mono); color: var(--text-sec); }
+    .sig-age { font-size: 10px; color: var(--text-dim); font-family: var(--font-mono); }
+    .sig-dir {
+      font-size: 22px; font-weight: 700; font-family: var(--font-mono);
+      letter-spacing: -0.5px; margin-bottom: 4px;
+    }
+    .sig-detail { font-size: 10px; font-family: var(--font-mono); color: var(--text-sec); }
+
+    /* Countdown */
+    .countdown-card {
+      margin: 0 12px 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px;
+    }
+    .countdown-label { font-size: 10px; color: var(--text-sec); font-family: var(--font-mono); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+    .countdown-val { font-size: 28px; font-family: var(--font-mono); font-weight: 600; color: var(--info); letter-spacing: 1px; }
+    .progress-bar { height: 2px; background: var(--bg3); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--info); border-radius: 2px; transition: width 1s linear; }
+    .last-refresh { font-size: 10px; color: var(--text-dim); font-family: var(--font-mono); margin-top: 6px; }
+
+    /* Bot status */
+    .status-card {
+      margin: 0 12px 12px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px;
+    }
+    .status-title { font-size: 11px; font-weight: 600; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+    .status-row:last-child { margin-bottom: 0; }
+    .status-key { color: var(--text-sec); font-family: var(--font-mono); }
+    .status-val { font-family: var(--font-mono); font-weight: 500; }
+    .val-green { color: var(--long); }
+    .val-cyan  { color: var(--info); }
+    .val-amber { color: var(--warn); }
+
+    /* ── Main content ── */
+    .main { flex: 1; padding: 0; overflow-y: auto; }
+
+    /* Header bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 28px;
+      background: var(--bg1);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar-left h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .topbar-left p  { font-size: 12px; color: var(--text-sec); font-family: var(--font-mono); margin-top: 2px; }
+    .topbar-right { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      padding: 8px 18px; border-radius: var(--r-md);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; transition: all 0.15s;
+      font-family: var(--font-ui);
+    }
+    .btn-green {
+      background: rgba(0,229,160,0.12); color: var(--accent);
+      border-color: rgba(0,229,160,0.30);
+    }
+    .btn-green:hover { background: rgba(0,229,160,0.20); }
+    .btn-red {
+      background: rgba(255,83,112,0.10); color: var(--short);
+      border-color: rgba(255,83,112,0.25);
+    }
+    .btn-red:hover { background: rgba(255,83,112,0.18); }
+
+    /* Loading banner */
+    .loading-banner {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 28px 0;
+      padding: 12px 16px;
+      background: rgba(0,184,212,0.06);
+      border: 1px solid rgba(0,184,212,0.20);
+      border-radius: var(--r-lg);
+      font-size: 13px; color: var(--info);
+      font-family: var(--font-mono);
+    }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(0,184,212,0.30);
+      border-top-color: var(--info);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Content padding */
+    .content { padding: 20px 28px 40px; }
+
+    /* ── Stat cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-hi), transparent);
+    }
+    .stat-card:hover { border-color: var(--border-hi); }
+    .stat-label { font-size: 11px; font-family: var(--font-mono); color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .stat-value { font-size: 26px; font-weight: 700; font-family: var(--font-mono); letter-spacing: -0.5px; line-height: 1; }
+    .stat-sub { font-size: 12px; font-family: var(--font-mono); margin-top: 6px; }
+    .stat-accent { position: absolute; top: 16px; right: 16px; font-size: 22px; opacity: 0.12; }
+
+    /* ── TradingView ── */
+    .chart-card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .chart-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-title { font-size: 14px; font-weight: 600; }
+    .chart-sub   { font-size: 11px; color: var(--text-sec); font-family: var(--font-mono); margin-top: 2px; }
+    .interval-btns { display: flex; gap: 6px; }
+    .iv-btn {
+      padding: 5px 12px; border-radius: var(--r-sm);
+      font-size: 12px; font-family: var(--font-mono); font-weight: 500;
+      cursor: pointer; border: 1px solid var(--border);
+      background: var(--bg2); color: var(--text-sec);
+      transition: all 0.15s;
+    }
+    .iv-btn:hover { border-color: var(--border-hi); color: var(--text-pri); }
+    .iv-btn.active {
+      background: rgba(0,229,160,0.10); color: var(--accent);
+      border-color: rgba(0,229,160,0.30);
+    }
+    #tv_chart { height: 440px; }
+
+    /* ── Two-col grid ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+
+    .panel {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { font-size: 14px; font-weight: 600; }
+    .live-dot {
+      font-size: 11px; font-family: var(--font-mono); font-weight: 600;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .dot-short { background: var(--short); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .panel-body { padding: 16px 18px; }
+
+    /* Position card */
+    .pos-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px;
+      margin-bottom: 10px;
+      transition: border-color 0.3s;
+    }
+    .pos-card:last-child { margin-bottom: 0; }
+    .pos-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .pos-pair { font-size: 15px; font-weight: 700; font-family: var(--font-mono); }
+    .pos-side {
+      font-size: 11px; font-weight: 600; padding: 3px 8px;
+      border-radius: var(--r-sm); font-family: var(--font-mono);
+      letter-spacing: 0.3px;
+    }
+    .pos-long  { background: rgba(0,229,160,0.12); color: var(--long); border: 1px solid rgba(0,229,160,0.25); }
+    .pos-short { background: rgba(255,83,112,0.12); color: var(--short); border: 1px solid rgba(255,83,112,0.25); }
+    .pos-pnl { font-size: 18px; font-weight: 700; font-family: var(--font-mono); }
+    .pos-ret { font-size: 12px; font-family: var(--font-mono); }
+    .pos-meta {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6px; font-size: 11px; font-family: var(--font-mono); color: var(--text-sec);
+    }
+    .pos-meta span { color: var(--text-pri); }
+
+    /* Signal engine */
+    .sig-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .sig-row:last-child { margin-bottom: 0; }
+    .sig-row-left { display: flex; align-items: center; gap: 10px; }
+    .sig-strip { width: 3px; height: 32px; border-radius: 3px; flex-shrink: 0; }
+    .sig-name { font-size: 13px; font-weight: 600; font-family: var(--font-mono); }
+    .sig-stl  { font-size: 11px; color: var(--text-sec); font-family: var(--font-mono); }
+    .sig-right { text-align: right; }
+    .sig-dir-label { font-size: 13px; font-weight: 700; font-family: var(--font-mono); }
+    .sig-price { font-size: 11px; color: var(--text-sec); font-family: var(--font-mono); }
+
+    .sig-meta-box {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 10px 14px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px; font-size: 11px; font-family: var(--font-mono);
+      margin-top: 10px;
+    }
+    .smeta-k { color: var(--text-sec); margin-bottom: 2px; }
+    .smeta-v { font-weight: 600; color: var(--text-pri); }
+
+    /* ── Trade history ── */
+    .trade-panel {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .trade-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+    .f-btn {
+      padding: 5px 12px; border-radius: var(--r-sm);
+      font-size: 11px; font-family: var(--font-mono); font-weight: 500;
+      cursor: pointer; border: 1px solid var(--border);
+      background: var(--bg2); color: var(--text-sec);
+      transition: all 0.15s;
+    }
+    .f-btn:hover { border-color: var(--border-hi); color: var(--text-pri); }
+    .f-btn.active {
+      background: rgba(0,229,160,0.10); color: var(--accent);
+      border-color: rgba(0,229,160,0.30);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { border-bottom: 1px solid var(--border); }
+    th {
+      padding: 10px 14px;
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--text-sec);
+      font-family: var(--font-mono); text-align: left;
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid rgba(99,180,255,0.05); font-family: var(--font-mono); font-size: 12px; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.015); }
+    .td-open td { background: rgba(0,229,160,0.025); border-left: 2px solid var(--accent); }
+    .td-open:hover td { background: rgba(0,229,160,0.045); }
+
+    .trade-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 18px; border-top: 1px solid var(--border);
+      font-size: 11px; font-family: var(--font-mono); color: var(--text-sec);
+    }
+    .src-live { color: var(--accent); }
+
+    /* ── Footer ── */
+    .footer-card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 22px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .footer-text h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .footer-text p  { font-size: 13px; color: var(--text-sec); }
+
+    /* ── Utilities ── */
+    .c-green { color: var(--long); }
+    .c-red   { color: var(--short); }
+    .c-cyan  { color: var(--info); }
+    .c-amber { color: var(--warn); }
+    .c-dim   { color: var(--text-sec); }
+
+    .hidden { display: none !important; }
+
+    .badge-open {
+      font-size: 10px; font-family: var(--font-mono); font-weight: 600;
+      color: var(--info); padding: 2px 6px; border-radius: var(--r-sm);
+      background: rgba(0,184,212,0.10); border: 1px solid rgba(0,184,212,0.20);
+    }
+
+    @media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 900px)  { .two-col { grid-template-columns: 1fr; } .sidebar { display: none; } }
+    @media (max-width: 640px)  { .stats-grid { grid-template-columns: 1fr 1fr; } .content { padding: 16px; } }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-icon">U</div>
+        <div class="brand-name">Unif<span>AI</span></div>
+      </div>
+      <div class="brand-sub">AUTO TRADING TERMINAL v2.0</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active"><span class="nav-icon">▦</span> Dashboard</div>
+      <div class="nav-item"><span class="nav-icon">⟳</span> Open Trades</div>
+      <div class="nav-item"><span class="nav-icon">✓</span> Closed Trades</div>
+      <div class="nav-item"><span class="nav-icon">◈</span> Signals</div>
+      <div class="nav-item"><span class="nav-icon">⬡</span> AI Scanner</div>
+      <div class="nav-item"><span class="nav-icon">⚙</span> Settings</div>
+    </nav>
+
+    <!-- Bot status -->
+    <div class="status-card">
+      <div class="status-title">Bot Status</div>
+      <div class="status-row">
+        <span class="status-key">Engine</span>
+        <span class="status-val val-green">● RUNNING</span>
+      </div>
+      <div class="status-row">
+        <span class="status-key">Strategy</span>
+        <span class="status-val val-cyan">Trend Follow</span>
+      </div>
+      <div class="status-row">
+        <span class="status-key">Timeframe</span>
+        <span class="status-val val-amber">3-Min</span>
+      </div>
+      <div class="status-row">
+        <span class="status-key">Exchange</span>
+        <span class="status-val">Binance</span>
+      </div>
+    </div>
+
+    <!-- Live Signal -->
+    <div class="sig-card" id="sidebarSigCard">
+      <div class="sig-header">
+        <span class="sig-pair">LIVE SIGNAL · BTCUSDT</span>
+        <span class="sig-age" id="sigAge">—</span>
+      </div>
+      <div class="sig-dir" id="sigText">Loading…</div>
+      <div class="sig-detail" id="sigDetail">Fetching candles…</div>
+    </div>
+
+    <!-- Countdown -->
+    <div class="countdown-card">
+      <div class="countdown-label">Next Refresh</div>
+      <div class="countdown-val" id="countdownVal">3:00</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:100%"></div></div>
+      <div class="last-refresh" id="lastRefresh">—</div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>UnifAI — Trading Dashboard</h1>
+        <p>3-Min Auto-Flip · Long ↔ Short · Always-In · Binance Live</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-green">▶ Start Bot</button>
+        <button class="btn btn-red">■ Stop Bot</button>
+      </div>
+    </div>
+
+    <!-- Loading banner -->
+    <div class="loading-banner" id="loadingBanner">
+      <div class="spinner"></div>
+      <span id="loadingText">Connecting to Binance via proxy…</span>
+    </div>
+
+    <div class="content">
+
+      <!-- Stats grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Balance</div>
+          <div class="stat-value" id="stBalance">$12,850</div>
+          <div class="stat-sub" id="stBalPct">—</div>
+          <div class="stat-accent">Ξ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Daily PNL</div>
+          <div class="stat-value" id="stDailyPnl">—</div>
+          <div class="stat-sub" id="stDailyLbl">—</div>
+          <div class="stat-accent">◈</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Win Rate</div>
+          <div class="stat-value" id="stWinRate">—</div>
+          <div class="stat-sub" id="stWinDetail">awaiting data</div>
+          <div class="stat-accent">◎</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Open Positions</div>
+          <div class="stat-value" id="stOpenPos">—</div>
+          <div class="stat-sub c-amber" id="stOpenLbl">Live Trades</div>
+          <div class="stat-accent">⟳</div>
+        </div>
+      </div>
+
+      <!-- TradingView chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">BTCUSDT · Live Chart</div>
+            <div class="chart-sub">3-min candles · SuperTrend overlay applied to real data</div>
+          </div>
+          <div class="interval-btns">
+            <button class="iv-btn" data-sym="BINANCE:BTCUSDT" data-iv="1">1m</button>
+            <button class="iv-btn active" data-sym="BINANCE:BTCUSDT" data-iv="3">3m</button>
+            <button class="iv-btn" data-sym="BINANCE:BTCUSDT" data-iv="5">5m</button>
+            <button class="iv-btn" data-sym="BINANCE:BTCUSDT" data-iv="15">15m</button>
+          </div>
+        </div>
+        <div id="tv_chart"></div>
+      </div>
+
+      <!-- Two col: positions + signal engine -->
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Current Positions</span>
+            <span class="live-dot"><span class="dot"></span>LIVE</span>
+          </div>
+          <div class="panel-body" id="posContainer">
+            <div class="c-dim" style="font-size:13px;font-family:var(--font-mono)">Loading…</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Signal Engine</span>
+            <span class="live-dot c-cyan" style="font-size:11px;font-family:var(--font-mono)">3-MIN</span>
+          </div>
+          <div class="panel-body" id="sigPanel">
+            <div class="c-dim" style="font-size:13px;font-family:var(--font-mono)">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trade history -->
+      <div class="trade-panel">
+        <div class="trade-header">
+          <div>
+            <div class="panel-title">Trade History</div>
+            <div style="font-size:11px;color:var(--text-sec);font-family:var(--font-mono);margin-top:3px">All trades including open · Real Binance candles · Always-in long↔short</div>
+          </div>
+          <div class="filter-btns">
+            <button class="f-btn" data-f="1h">1Hr</button>
+            <button class="f-btn" data-f="12h">12Hr</button>
+            <button class="f-btn active" data-f="24h">24Hr</button>
+            <button class="f-btn" data-f="7d">7D</button>
+            <button class="f-btn" data-f="15d">15D</button>
+            <button class="f-btn" data-f="30d">30D</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Pair</th><th>Side</th><th>Entry</th><th>Exit / Now</th>
+                <th>Lev</th><th>PNL</th><th>Return%</th><th>Status</th><th>Held</th>
+              </tr>
+            </thead>
+            <tbody id="tradeBody">
+              <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-sec)">Loading real candles from Binance…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="trade-footer">
+          <span id="dataSource">Connecting…</span>
+          <span id="tradeCount">—</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer-card">
+        <div class="footer-text">
+          <h3>Integration Ready</h3>
+          <p>Connect live WebSocket feed for tick-level signal updates and automated order execution.</p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-green">Connect Exchange</button>
+          <button class="btn" style="background:var(--bg2);border-color:var(--border);color:var(--text-sec)">Configure API</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────────────────────────────────────
+const ST_PERIOD    = 10;
+const ST_MULT      = 3;
+const REFRESH_MS   = 3 * 60 * 1000;    // 3-min candle refresh
+const PRICE_MS     = 8 * 1000;         // 8-sec live price poll for open positions
+const BASE_BALANCE = 12850;
+const HISTORY_DAYS = 30;               // FIXED: load 30 days so all filter buttons work
+
+const PAIRS = {
+  BTCUSDT: { lev: 5, size: 1000 },
+  ETHUSDT: { lev: 3, size: 600  },
+  SOLUSDT: { lev: 4, size: 500  },
+};
+
+// ── PROXY CONFIG ──────────────────────────────────────────────────────────────
+// When served via Vercel: set to '/api/binance'
+// For local development or direct file open: use a public CORS proxy (limited)
+const IS_VERCEL  = false;
+const PROXY_BASE = 'https://api.binance.com/api/v3';
+
+// Build URLs dynamically
+function klinesUrl(symbol, limit, endTime) {
+  let u = `${PROXY_BASE}/klines?symbol=${symbol}&interval=3m&limit=${limit}`;
+  if (endTime) u += `&endTime=${endTime}`;
+  return u;
+}
+
+function priceUrl(symbol) {
+  return `${PROXY_BASE}/ticker/price?symbol=${symbol}`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUPERTREND — Pine Script-equivalent (Wilder RMA + ratchet bands)
+// ─────────────────────────────────────────────────────────────────────────────
+function superTrend(candles) {
+  const n   = candles.length;
+  const tr  = new Float64Array(n);
+  const atr = new Float64Array(n);
+  const fub = new Float64Array(n);
+  const flb = new Float64Array(n);
+  const dir = new Int8Array(n);
+  const stl = new Float64Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const pc = i > 0 ? candles[i-1].c : candles[i].c;
+    tr[i] = Math.max(candles[i].h - candles[i].l, Math.abs(candles[i].h - pc), Math.abs(candles[i].l - pc));
+  }
+  let s = 0;
+  for (let i = 0; i < ST_PERIOD; i++) s += tr[i];
+  atr[ST_PERIOD-1] = s / ST_PERIOD;
+  for (let i = ST_PERIOD; i < n; i++)
+    atr[i] = (atr[i-1] * (ST_PERIOD-1) + tr[i]) / ST_PERIOD;
+
+  for (let i = 0; i < n; i++) {
+    const hl2 = (candles[i].h + candles[i].l) / 2;
+    const rub = hl2 + ST_MULT * atr[i];
+    const rlb = hl2 - ST_MULT * atr[i];
+    if (i < ST_PERIOD) { fub[i]=rub; flb[i]=rlb; dir[i]=1; stl[i]=rlb; continue; }
+    fub[i] = (rub < fub[i-1] || candles[i-1].c > fub[i-1]) ? rub : fub[i-1];
+    flb[i] = (rlb > flb[i-1] || candles[i-1].c < flb[i-1]) ? rlb : flb[i-1];
+    if (dir[i-1] === -1) dir[i] = candles[i].c > fub[i-1] ? 1 : -1;
+    else                 dir[i] = candles[i].c < flb[i-1] ? -1 : 1;
+    stl[i] = dir[i] === 1 ? flb[i] : fub[i];
+  }
+  return { dir, stl };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CANDLE STORE
+// ─────────────────────────────────────────────────────────────────────────────
+const candleStore = {};
+
+function mergeCandles(pair, fresh) {
+  if (!candleStore[pair] || !candleStore[pair].length) { candleStore[pair] = fresh; return; }
+  const existing = candleStore[pair];
+  const lastTs   = existing[existing.length - 1].ts;
+
+  // Replace last bar in-place (it was incomplete)
+  const lastFreshIdx = fresh.findIndex(c => c.ts === lastTs);
+  if (lastFreshIdx >= 0) existing[existing.length - 1] = fresh[lastFreshIdx];
+
+  // Append only strictly newer candles
+  const newOnes = fresh.filter(c => c.ts > lastTs);
+  if (newOnes.length) existing.push(...newOnes);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BINANCE FETCH HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+async function fetchKlines(symbol, limit, endTime) {
+  const url = klinesUrl(symbol, limit, endTime);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Binance ${res.status} for ${symbol}`);
+  const raw = await res.json();
+  if (raw.code) throw new Error(`Binance error ${raw.code}: ${raw.msg}`);
+  return raw.map(k => ({ ts: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
+}
+
+async function fetchFullHistory(symbol, days) {
+  const needed  = Math.ceil(days * 24 * 60 / 3) + ST_PERIOD + 10;
+  const maxPage = 1000;
+  const pages   = Math.ceil(needed / maxPage);
+
+  let all = [], endTime;
+  for (let p = 0; p < pages; p++) {
+    const batch = await fetchKlines(symbol, maxPage, endTime);
+    if (!batch.length) break;
+    all = [...batch, ...all];
+    endTime = batch[0].ts - 1;
+    if (batch.length < maxPage) break;
+  }
+  all.sort((a,b) => a.ts - b.ts);
+  const seen = new Set();
+  return all.filter(c => seen.has(c.ts) ? false : seen.add(c.ts));
+}
+
+// FIXED: Live price polling for open positions
+async function fetchLivePrices() {
+  const pairs = Object.keys(PAIRS);
+  await Promise.all(pairs.map(async pair => {
+    try {
+      const res  = await fetch(priceUrl(pair));
+      const data = await res.json();
+      if (data.price) {
+        const price = parseFloat(data.price);
+        const pos = allOpen.find(p => p.pair === pair);
+        if (pos) pos.currentPrice = price;
+        if (liveSignal[pair]) {
+          liveSignal[pair].price = price;
+          liveSignal[pair].fetchedAt = Date.now();
+        }
+      }
+    } catch (_) { /* silent — best effort */ }
+  }));
+  // Re-render only the price-sensitive panels (not full re-render)
+  renderOpenPositions();
+  renderStats();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TRADE EXTRACTION
+// ─────────────────────────────────────────────────────────────────────────────
+function extractTrades(pair, candles, dir) {
+  const cfg = PAIRS[pair];
+  const closed = [];
+  let open = null;
+
+  for (let i = 1; i < candles.length; i++) {
+    if (dir[i] === dir[i-1]) continue;
+    const price  = candles[i].o;
+    const ts     = candles[i].ts;
+    const toSide = dir[i] === 1 ? 'LONG' : 'SHORT';
+
+    if (open) {
+      closed.push({
+        pair, lev: cfg.lev, size: cfg.size,
+        type: open.type, entry: open.entry, exit: price,
+        entryTs: open.ts, exitTs: ts,
+        duration: ts - open.ts,
+        exitSignal: toSide === 'LONG' ? 'Flip → BUY' : 'Flip → SELL',
+        pnl: calcPnl(open.type, open.entry, price, cfg.lev, cfg.size),
+        status: 'CLOSED',
+      });
+    }
+    open = { type: toSide, entry: price, ts };
+  }
+
+  let openPos = null;
+  if (open) {
+    const last = candles[candles.length - 1];
+    openPos = {
+      pair, lev: cfg.lev, size: cfg.size,
+      type: open.type, entry: open.entry,
+      entryTs: open.ts, currentPrice: last.c,
+    };
+  }
+  return { closed, openPos };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let allClosed  = [];
+let allOpen    = [];
+let liveSignal = {};
+let dataReady  = false;
+let fetchError = null;
+let refreshing = false;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FULL LOAD
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadAllData() {
+  fetchError = null; allClosed = []; allOpen = []; liveSignal = {};
+  const pairs = Object.keys(PAIRS);
+  setLoading(true, 'Connecting to Binance…');
+
+  try {
+    for (let pi = 0; pi < pairs.length; pi++) {
+      const pair = pairs[pi];
+      setLoading(true, `Loading ${pair} history (${pi+1}/${pairs.length})…`);
+
+      const candles = await fetchFullHistory(pair, HISTORY_DAYS);
+      if (candles.length < ST_PERIOD + 5)
+        throw new Error(`Too few candles for ${pair}: ${candles.length}`);
+
+      candleStore[pair] = candles;
+      const { dir, stl }        = superTrend(candles);
+      const { closed, openPos } = extractTrades(pair, candles, dir);
+
+      allClosed.push(...closed);
+      if (openPos) allOpen.push(openPos);
+
+      const last = candles.length - 1;
+      liveSignal[pair] = { dir: dir[last], stLine: stl[last], price: candles[last].c, fetchedAt: Date.now() };
+    }
+
+    allClosed.sort((a,b) => b.exitTs - a.exitTs);
+    dataReady = true; fetchError = null;
+    setLoading(false);
+    renderAll();
+
+    // FIXED: immediately fetch live prices after first load so PNL is fresh
+    await fetchLivePrices();
+
+  } catch (err) {
+    fetchError = err.message;
+    setLoading(true, `⚠ ${err.message} — retrying in 30s`);
+    document.getElementById('loadingText').style.color = 'var(--short)';
+    console.error('loadAllData:', err);
+    setTimeout(loadAllData, 30000);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// QUICK REFRESH (every 3 min)
+// ─────────────────────────────────────────────────────────────────────────────
+async function quickRefresh() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const pairs = Object.keys(PAIRS);
+    for (const pair of pairs) {
+      const fresh = await fetchKlines(pair, 300);
+      if (!fresh.length) continue;
+
+      mergeCandles(pair, fresh);
+      const candles = candleStore[pair];
+      const { dir, stl }        = superTrend(candles);
+      const { closed, openPos } = extractTrades(pair, candles, dir);
+
+      allOpen = allOpen.filter(p => p.pair !== pair);
+      if (openPos) allOpen.push(openPos);
+
+      const key = t => `${t.pair}|${t.entryTs}`;
+      const existingKeys = new Set(allClosed.map(key));
+      for (const t of closed) {
+        if (!existingKeys.has(key(t))) { allClosed.push(t); existingKeys.add(key(t)); }
+      }
+
+      const last = candles.length - 1;
+      liveSignal[pair] = { dir: dir[last], stLine: stl[last], price: candles[last].c, fetchedAt: Date.now() };
+    }
+
+    allClosed.sort((a,b) => b.exitTs - a.exitTs);
+    renderAll();
+    document.getElementById('lastRefresh').textContent =
+      'Updated: ' + new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+
+  } catch (err) {
+    console.warn('quickRefresh error:', err.message);
+    document.getElementById('lastRefresh').textContent = 'Refresh failed — retrying in 15s';
+    // FIXED: retry quickRefresh on failure
+    setTimeout(quickRefresh, 15000);
+  } finally {
+    refreshing = false;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function calcPnl(type, entry, exit, lev, size) { return (type==='LONG'?1:-1)*((exit-entry)/entry)*lev*size; }
+function calcRet(type, entry, exit, lev)       { return (type==='LONG'?1:-1)*((exit-entry)/entry)*lev*100; }
+function fmtP(p) {
+  if (p >= 1000) return '$' + p.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (p >= 1)    return '$' + p.toFixed(2);
+  return '$' + p.toFixed(4);
+}
+function fmtPnl(v) { return (v>=0?'+$':'-$') + Math.abs(v).toFixed(2); }
+function fmtRet(r) { return (r>=0?'+':'')+r.toFixed(2)+'%'; }
+function fmtDur(ms) {
+  const m = Math.floor(ms/60000);
+  if (m<60) return m+'m';
+  const h = Math.floor(m/60);
+  if (h<24) return h+'h '+(m%60)+'m';
+  return Math.floor(h/24)+'d '+(h%24)+'h';
+}
+function secsAgo(ms) {
+  const s = Math.floor((Date.now()-ms)/1000);
+  if (s<60) return s+'s ago';
+  return Math.floor(s/60)+'m ago';
+}
+function setLoading(on, msg) {
+  const el = document.getElementById('loadingBanner');
+  el.style.display = on ? 'flex' : 'none';
+  if (msg) document.getElementById('loadingText').textContent = msg;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FILTER
+// ─────────────────────────────────────────────────────────────────────────────
+const FILTER_MS = { '1h':3600000,'12h':43200000,'24h':86400000,'7d':604800000,'15d':1296000000,'30d':2592000000 };
+let activeFilter = '24h';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDERS
+// ─────────────────────────────────────────────────────────────────────────────
+function renderSignals() {
+  // Sidebar signal card
+  const btc  = liveSignal['BTCUSDT'];
+  const card = document.getElementById('sidebarSigCard');
+  const txt  = document.getElementById('sigText');
+  const det  = document.getElementById('sigDetail');
+  const age  = document.getElementById('sigAge');
+
+  if (btc) {
+    const bull = btc.dir === 1;
+    card.style.borderColor = bull ? 'rgba(0,229,160,0.4)' : 'rgba(255,83,112,0.4)';
+    card.style.background  = bull ? 'rgba(0,229,160,0.05)' : 'rgba(255,83,112,0.05)';
+    txt.textContent = bull ? '▲ BUY' : '▼ SELL';
+    txt.style.color = bull ? 'var(--long)' : 'var(--short)';
+    det.textContent = `Price: ${fmtP(btc.price)}  ·  ST: ${fmtP(btc.stLine)}`;
+    age.textContent = secsAgo(btc.fetchedAt);
+  } else {
+    card.style.borderColor = 'var(--border)';
+    txt.textContent = fetchError ? '⚠ No Data' : 'Loading…';
+    txt.style.color = 'var(--text-sec)';
+    det.textContent = fetchError || 'Connecting to Binance…';
+  }
+
+  // Signal engine panel
+  const panel = document.getElementById('sigPanel');
+  panel.innerHTML = '';
+  for (const pair of Object.keys(PAIRS)) {
+    const sig = liveSignal[pair];
+    if (!sig) {
+      panel.innerHTML += `<div class="sig-row"><div class="sig-row-left">
+        <div class="sig-strip" style="background:var(--text-dim)"></div>
+        <div><div class="sig-name">${pair}</div></div>
+      </div><div class="c-dim" style="font-size:11px;font-family:var(--font-mono)">Loading…</div></div>`;
+      continue;
+    }
+    const bull = sig.dir === 1;
+    const col  = bull ? 'var(--long)' : 'var(--short)';
+    panel.innerHTML += `<div class="sig-row">
+      <div class="sig-row-left">
+        <div class="sig-strip" style="background:${col}"></div>
+        <div>
+          <div class="sig-name">${pair}</div>
+          <div class="sig-stl">ST: ${fmtP(sig.stLine)}</div>
+        </div>
+      </div>
+      <div class="sig-right">
+        <div class="sig-dir-label" style="color:${col}">${bull?'▲ BUY':'▼ SELL'}</div>
+        <div class="sig-price">${fmtP(sig.price)}</div>
+      </div>
+    </div>`;
+  }
+  panel.innerHTML += `<div class="sig-meta-box">
+    <div><div class="smeta-k">Timeframe</div><div class="smeta-v">3 Min</div></div>
+    <div><div class="smeta-k">Mode</div><div class="smeta-v">Always-In</div></div>
+    <div><div class="smeta-k">Source</div><div class="smeta-v" style="color:var(--accent)">Binance</div></div>
+  </div>`;
+}
+
+function renderOpenPositions() {
+  const el = document.getElementById('posContainer');
+  if (!allOpen.length) {
+    el.innerHTML = '<div class="c-dim" style="font-size:13px;font-family:var(--font-mono)">No open positions</div>';
+    return;
+  }
+  el.innerHTML = '';
+  allOpen.forEach(pos => {
+    const pnl = calcPnl(pos.type, pos.entry, pos.currentPrice, pos.lev, pos.size);
+    const ret = calcRet(pos.type, pos.entry, pos.currentPrice, pos.lev);
+    const pc  = pnl >= 0 ? 'var(--long)' : 'var(--short)';
+    el.innerHTML += `<div class="pos-card" style="border-color:${pc}22">
+      <div class="pos-top">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="pos-pair">${pos.pair}</span>
+          <span class="pos-side ${pos.type==='LONG'?'pos-long':'pos-short'}">${pos.type}</span>
+          <span style="font-size:10px;color:var(--text-sec);font-family:var(--font-mono)">${pos.lev}x</span>
+        </div>
+        <div style="text-align:right">
+          <div class="pos-pnl" style="color:${pc}">${fmtPnl(pnl)}</div>
+          <div class="pos-ret" style="color:${pc}">${fmtRet(ret)}</div>
+        </div>
+      </div>
+      <div class="pos-meta">
+        <div>Entry <span>${fmtP(pos.entry)}</span></div>
+        <div>Now <span>${fmtP(pos.currentPrice)}</span></div>
+        <div>Held <span>${fmtDur(Date.now()-pos.entryTs)}</span></div>
+        <div>Size <span>$${pos.size}</span></div>
+      </div>
+    </div>`;
+  });
+}
+
+function renderTrades(filter) {
+  activeFilter = filter;
+  const tbody = document.getElementById('tradeBody');
+  tbody.innerHTML = '';
+  const now  = Date.now();
+  const winMs = FILTER_MS[filter];
+
+  const openRows = allOpen.map(pos => ({
+    pair: pos.pair, type: pos.type, entry: pos.entry, exit: null, lev: pos.lev,
+    pnl:  calcPnl(pos.type, pos.entry, pos.currentPrice, pos.lev, pos.size),
+    ret:  calcRet(pos.type, pos.entry, pos.currentPrice, pos.lev),
+    exitSignal: 'OPEN', duration: now - pos.entryTs, status: 'OPEN', sortTs: pos.entryTs,
+    currentPrice: pos.currentPrice,
+  }));
+
+  const closedRows = allClosed
+    .filter(t => (now - t.exitTs) <= winMs)
+    .map(t => ({
+      pair: t.pair, type: t.type, entry: t.entry, exit: t.exit, lev: t.lev,
+      pnl: t.pnl, ret: calcRet(t.type, t.entry, t.exit, t.lev),
+      exitSignal: t.exitSignal, duration: t.duration, status: 'CLOSED', sortTs: t.exitTs,
+    }));
+
+  const allRows = [...openRows, ...closedRows.sort((a,b) => b.sortTs - a.sortTs)];
+
+  document.getElementById('tradeCount').textContent = allRows.length
+    ? `${openRows.length} open + ${closedRows.length} closed · ${filter} window`
+    : '';
+
+  if (!allRows.length) {
+    const msg = dataReady ? 'No signals in this window — try a wider filter' : 'Loading real candles from Binance…';
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-sec)">${msg}</td></tr>`;
+    return;
+  }
+
+  allRows.forEach(row => {
+    const pc  = row.pnl >= 0 ? 'var(--long)' : 'var(--short)';
+    const sc  = row.type === 'LONG' ? 'var(--long)' : 'var(--short)';
+    const cls = row.status === 'OPEN' ? 'td-open' : '';
+
+    const exitCell = row.status === 'OPEN'
+      ? `<span style="color:var(--info)">${fmtP(row.currentPrice)}</span>`
+      : fmtP(row.exit);
+
+    const sigCell = row.status === 'OPEN'
+      ? `<span class="badge-open">● LIVE</span>`
+      : `<span style="color:var(--text-sec)">${row.exitSignal}</span>`;
+
+    tbody.innerHTML += `<tr class="${cls}">
+      <td style="font-weight:600">${row.pair}</td>
+      <td style="color:${sc};font-weight:600">${row.type}</td>
+      <td>${fmtP(row.entry)}</td>
+      <td>${exitCell}</td>
+      <td>${row.lev}x</td>
+      <td style="color:${pc};font-weight:700">${fmtPnl(row.pnl)}</td>
+      <td style="color:${pc}">${fmtRet(row.ret)}</td>
+      <td>${sigCell}</td>
+      <td style="color:var(--text-sec)">${fmtDur(row.duration)}</td>
+    </tr>`;
+  });
+}
+
+function renderStats() {
+  const now        = Date.now();
+  const unrealized = allOpen.reduce((s,p) => s + calcPnl(p.type, p.entry, p.currentPrice, p.lev, p.size), 0);
+  const realized   = allClosed.filter(t => now - t.exitTs <= 86400000).reduce((s,t) => s + t.pnl, 0);
+  const daily      = realized + unrealized;
+  const balance    = BASE_BALANCE + daily;
+  const pct        = (daily / BASE_BALANCE) * 100;
+  const wins       = allClosed.filter(t => t.pnl > 0).length;
+  const total      = allClosed.length;
+  const winRate    = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+  const setEl = (id, val, color) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    if (color) el.style.color = color;
+  };
+
+  setEl('stBalance', '$' + balance.toLocaleString('en-US', { maximumFractionDigits: 0 }));
+  setEl('stBalPct', (pct>=0?'+':'')+pct.toFixed(2)+'%', pct>=0?'var(--long)':'var(--short)');
+  setEl('stDailyPnl', fmtPnl(daily), daily>=0?'var(--long)':'var(--short)');
+  setEl('stDailyLbl', daily>=0?'Winning Day':'Losing Day', daily>=0?'var(--long)':'var(--short)');
+  setEl('stWinRate', total>0 ? winRate+'%' : '—');
+  setEl('stWinDetail', total>0 ? `${wins}W / ${total-wins}L of ${total}` : 'awaiting data');
+  setEl('stOpenPos', String(allOpen.length || '—'));
+  setEl('stOpenLbl', allOpen.length===1 ? 'Live Trade' : 'Live Trades');
+
+  const src  = document.getElementById('dataSource');
+  const keys = Object.keys(liveSignal);
+  if (keys.length) {
+    const oldest = Math.min(...keys.map(k => liveSignal[k].fetchedAt));
+    src.innerHTML = `<span class="src-live">● Binance Live</span> · ${secsAgo(oldest)}`;
+  } else if (fetchError) {
+    src.textContent = `⚠ ${fetchError}`;
+  } else {
+    src.textContent = 'Connecting…';
+  }
+}
+
+function renderAll() {
+  renderSignals();
+  renderOpenPositions();
+  renderTrades(activeFilter);
+  renderStats();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COUNTDOWN + TICK
+// ─────────────────────────────────────────────────────────────────────────────
+let remaining = REFRESH_MS;
+let lastTick  = Date.now();
+
+function tick() {
+  const now = Date.now();
+  remaining -= (now - lastTick);
+  lastTick   = now;
+
+  if (remaining <= 0) {
+    remaining = REFRESH_MS;
+    quickRefresh();
+  }
+
+  const s    = Math.max(0, Math.ceil(remaining / 1000));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  document.getElementById('countdownVal').textContent = mins + ':' + String(secs).padStart(2,'0');
+  document.getElementById('progressFill').style.width = (remaining / REFRESH_MS * 100).toFixed(1) + '%';
+
+  const btc = liveSignal['BTCUSDT'];
+  if (btc) document.getElementById('sigAge').textContent = secsAgo(btc.fetchedAt);
+
+  // Live-update held duration on open positions every second
+  if (dataReady && allOpen.length > 0) {
+    renderTrades(activeFilter);
+    renderOpenPositions();
+  }
+}
+
+setInterval(tick, 1000);
+
+// FIXED: separate interval for live price polling (every 8 seconds)
+setInterval(() => { if (dataReady && allOpen.length > 0) fetchLivePrices(); }, PRICE_MS);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FILTER BUTTONS
+// ─────────────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.f-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTrades(btn.dataset.f);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TRADINGVIEW
+// ─────────────────────────────────────────────────────────────────────────────
+function initTV(symbol, interval) {
+  document.getElementById('tv_chart').innerHTML = '';
+  new TradingView.widget({
+    autosize: true, symbol, interval: String(interval),
+    timezone: 'Asia/Kolkata', theme: 'dark', style: '1', locale: 'en',
+    toolbar_bg: '#0d1117', enable_publishing: false,
+    hide_top_toolbar: false, save_image: false,
+    container_id: 'tv_chart',
+    studies: ['STD;Supertrend'],
+    overrides: {
+      'paneProperties.background': '#0d1117',
+      'paneProperties.backgroundType': 'solid',
+    },
+  });
+}
+
+document.querySelectorAll('.iv-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.iv-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    initTV(btn.dataset.sym, btn.dataset.iv);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────────────────────────────────
+initTV('BINANCE:BTCUSDT', 3);
+loadAllData();
+</script>
+</body>
+</html>
